@@ -11,6 +11,7 @@ build/
 # Virtual environments
 venv/
 .venv/
+.venv_predator/
 env/
 ENV/
 
@@ -31,8 +32,10 @@ secrets.json
 # Models (large files)
 models/**/*.litertlm
 *.litertlm
+*.gguf
 models/gemma/
 models/deepseek/
+models/Dense/
 models/*.tflite
 models/*.task
 models/*.bin
@@ -87,3 +90,11 @@ moe_poc/data/
 moe_poc/*.log
 moe_poc/*.json
 moe_poc/*.zip
+models/moe_poc/
+models/moe_poc/bins/
+models/moe_poc/models/
+models/moe_poc/data/
+models/moe_poc/*.log
+models/moe_poc/*.json
+models/moe_poc/*.zip
+models/moe_poc/**/*.jsonl
