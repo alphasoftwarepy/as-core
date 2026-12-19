@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
             prevModel,
             val,
             '—',
-            'AS-Core está preparando el nuevo modelo. La primera respuesta puede tardar un poco más mientras se completa el cambio.',
+            'AS-Core está preparando el nuevo modelo.',
             false
         );
 

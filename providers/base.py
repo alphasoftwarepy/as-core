@@ -84,6 +84,7 @@ class InferenceRequest:
     stop_sequences: list[str] = field(default_factory=list)
     stream: bool = True
     system_prompt: Optional[str] = None
+    messages: Optional[list[dict[str, str]]] = None
 
     # Internal tracking
     request_id: str = ""

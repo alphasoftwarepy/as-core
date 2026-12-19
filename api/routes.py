@@ -344,6 +344,11 @@ async def chat_completions(
     top_p = preset["top_p"]
 
     # Build the inference request (provider-agnostic)
+    structured_messages = [
+        {"role": msg.role, "content": msg.content}
+        for msg in body.messages
+        if msg.content is not None and msg.role in ("system", "user", "assistant")
+    ]
     inference_request = InferenceRequest(
         prompt=body.build_prompt(),
         model_id=model_id,
@@ -354,6 +359,7 @@ async def chat_completions(
         stop_sequences=body.stop or [],
         stream=body.stream,
         system_prompt=system_prompt,
+        messages=structured_messages or None,
         request_id=request_id,
     )
 

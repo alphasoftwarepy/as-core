@@ -74,6 +74,8 @@ models:
     params_billions: 6.9
     estimated_vram_mb: 4388
     quantization: "q4_k_m"
+    n_gpu_layers: 99
+    context_size: 2048
     capabilities:
       - conversation
       - coding
@@ -88,6 +90,8 @@ models:
     params_billions: 8.0
     estimated_vram_mb: 4838
     quantization: "q4_k_m"
+    n_gpu_layers: 36
+    context_size: 2048
     capabilities:
       - conversation
       - coding
@@ -102,6 +106,8 @@ models:
     params_billions: 2.0
     estimated_vram_mb: 1788
     quantization: "q4_k_m"
+    n_gpu_layers: 99
+    context_size: 2048
     capabilities:
       - coding
       - completion

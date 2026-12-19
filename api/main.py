@@ -94,12 +94,23 @@ async def lifespan(app: FastAPI):
     registry.register("litert_embedded", embedded_provider)
 
     llamacpp_cfg = settings._config.get("providers", {}).get("llamacpp", {})
+    per_model_cfg = {}
+    for role_name, m_cfg in settings.models.items():
+        if m_cfg.get("provider") == "llamacpp":
+            entry = {}
+            if "n_gpu_layers" in m_cfg:
+                entry["n_gpu_layers"] = m_cfg["n_gpu_layers"]
+            if "context_size" in m_cfg:
+                entry["context_size"] = m_cfg["context_size"]
+            if entry:
+                per_model_cfg[role_name] = entry
     llamacpp_provider = LlamaCppProvider(
         server_bin_path=llamacpp_cfg.get("binary_path", r"models/moe_poc/bins/llama-server.exe"),
         host=llamacpp_cfg.get("host", "127.0.0.1"),
         port=llamacpp_cfg.get("port", 8766),
         n_gpu_layers=llamacpp_cfg.get("n_gpu_layers", 10),
         context_size=llamacpp_cfg.get("context_size", 2048),
+        per_model_config=per_model_cfg,
     )
     registry.register("llamacpp", llamacpp_provider)
 

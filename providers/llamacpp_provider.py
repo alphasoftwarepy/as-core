@@ -62,6 +62,7 @@ class LlamaCppProvider(InferenceProvider):
         n_gpu_layers: int = 10,
         context_size: int = 2048,
         startup_timeout_sec: float = 90.0,
+        per_model_config: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> None:
         super().__init__()
         default_bin = os.path.join(
@@ -74,6 +75,7 @@ class LlamaCppProvider(InferenceProvider):
         self._n_gpu_layers = n_gpu_layers
         self._context_size = context_size
         self._startup_timeout_sec = startup_timeout_sec
+        self._per_model_config: Dict[str, Dict[str, Any]] = per_model_config or {}
 
         # Estado del subproceso y modelo activo
         self._proc: Optional[subprocess.Popen] = None
@@ -150,11 +152,15 @@ class LlamaCppProvider(InferenceProvider):
         # Comprobar colisión de puertos y asignar puerto libre si es necesario
         self._port = _find_available_port(self._host, self._port)
 
+        model_cfg = self._per_model_config.get(model_id, {})
+        eff_ngl = model_cfg.get("n_gpu_layers", self._n_gpu_layers)
+        eff_ctx = model_cfg.get("context_size", self._context_size)
+
         cmd = [
             self._server_bin_path,
             "-m", model_path,
-            "-ngl", str(self._n_gpu_layers),
-            "-c", str(self._context_size),
+            "-ngl", str(eff_ngl),
+            "-c", str(eff_ctx),
             "--host", self._host,
             "--port", str(self._port),
         ]
@@ -272,9 +278,19 @@ class LlamaCppProvider(InferenceProvider):
     def _build_openai_payload(self, request: InferenceRequest, stream: bool) -> Dict[str, Any]:
         """Construye el payload compatible con OpenAI /v1/chat/completions."""
         messages: List[Dict[str, str]] = []
-        if request.system_prompt:
-            messages.append({"role": "system", "content": request.system_prompt})
-        messages.append({"role": "user", "content": request.prompt})
+        if request.messages:
+            has_system = any(m.get("role") == "system" for m in request.messages)
+            if request.system_prompt and not has_system:
+                messages.append({"role": "system", "content": request.system_prompt})
+            for m in request.messages:
+                role = m.get("role")
+                content = m.get("content")
+                if role in ("system", "user", "assistant") and content is not None:
+                    messages.append({"role": role, "content": content})
+        else:
+            if request.system_prompt:
+                messages.append({"role": "system", "content": request.system_prompt})
+            messages.append({"role": "user", "content": request.prompt})
 
         payload: Dict[str, Any] = {
             "model": request.model_id,
