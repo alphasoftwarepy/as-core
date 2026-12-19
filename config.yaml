@@ -131,7 +131,34 @@ providers:
     # Stub — requires ai-edge-litert + DirectXShaderCompiler
     enabled: false
 
-# Hardware-adaptive profiles
+# Hardware-adaptive profiles (VRAM classes; single-model residency enforced)
+hardware_profiles:
+  ENTRY:
+    vram_class_gb: 4
+    os_reserve_mb: 768
+    default_context_size: 2048
+    active_model_policy: "single"
+  BALANCED:
+    vram_class_gb: 6
+    os_reserve_mb: 832
+    default_context_size: 2048
+    active_model_policy: "single"
+  PERFORMANCE:
+    vram_class_gb: 8
+    os_reserve_mb: 1024
+    default_context_size: 4096
+    active_model_policy: "single"
+  HIGH:
+    vram_class_gb: 12
+    os_reserve_mb: 1024
+    default_context_size: 4096
+    active_model_policy: "single"
+  ULTRA:
+    vram_class_gb: 16
+    os_reserve_mb: 1536
+    default_context_size: 8192
+    active_model_policy: "single"
+
 profiles:
   ultra_light:
     context_size: 512
