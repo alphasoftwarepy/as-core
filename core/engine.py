@@ -18,7 +18,19 @@ import asyncio
 import logging
 import os
 import time
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from typing import AsyncIterator, Optional
+
+
+@dataclass(frozen=True)
+class ExecutionSnapshot:
+    """Immutable snapshot binding a request to its loaded model, provider, and context budget."""
+    model_id: str
+    physical_id: str
+    provider_id: Optional[str]
+    effective_context_budget: int
+    ctx_source: str  # "resource_budget" | "model_config" | "default"
 
 from core.hardware import (
     HardwareInfo,
@@ -64,9 +76,13 @@ class EngineManager:
         model_absolute_lifetime: Optional[float] = None,
         anti_oom_threshold_mb: int = 500,
         runtime_mode: Optional[str] = None,
+        resource_resolver: Optional[object] = None,
     ) -> None:
         self.registry = provider_registry
         self.hardware = hardware_info or detect_hardware()
+        self._resource_resolver = resource_resolver
+        self._last_resource_budget = None
+        self._last_resource_budget_physical: Optional[str] = None
 
         # Runtime mode validation (Single-user first / multi-user reserved)
         if runtime_mode is None:
@@ -396,6 +412,35 @@ class EngineManager:
             # 4. Observability / Telemetry check: check resources after previous model is unloaded
             await self._check_resources(config["estimated_vram_mb"])
 
+            # 4.5 Model-Aware ResourceBudgetResolver check (when configured)
+            pending_budget = None
+            if self._resource_resolver is not None:
+                vram_free = get_vram_free_mb() or self.hardware.gpu.vram_free_mb
+                budget = self._resource_resolver.resolve(
+                    model_id=model_id,
+                    vram_total_mb=self.hardware.gpu.vram_total_mb,
+                    vram_free_mb=vram_free,
+                )
+                logger.info(
+                    f"[RESOURCE-BUDGET] model={budget.model_id} provider={budget.provider} "
+                    f"hw={budget.hardware_class} vram_free={budget.vram_free_mb}MB "
+                    f"usable={budget.usable_vram_mb}MB est={budget.estimated_model_vram_mb}MB "
+                    f"ngl={budget.effective_ngl} ctx={budget.effective_context_budget} "
+                    f"out_max={budget.effective_max_output_tokens} "
+                    f"eligibility={budget.eligibility} status={budget.validation_status} "
+                    f"reason={budget.reason!r}"
+                )
+                if budget.eligibility in ("UNSUITABLE", "UNVALIDATED") or budget.validation_status == "unvalidated":
+                    self._active_model = None
+                    self._active_physical_model = None
+                    self._last_resource_budget = None
+                    self._last_resource_budget_physical = None
+                    raise RuntimeError(
+                        f"Model '{model_id}' rejected by ResourceBudgetResolver "
+                        f"(eligibility={budget.eligibility}, status={budget.validation_status}): {budget.reason}"
+                    )
+                pending_budget = budget
+
             # 5. Load the target model with explicit failure state protection
             logger.info(f"[MODEL-LOAD] Ensuring model is loaded: {model_id} (physical: {target_physical_id})")
             try:
@@ -403,16 +448,71 @@ class EngineManager:
             except Exception as e:
                 self._active_model = None
                 self._active_physical_model = None
+                self._last_resource_budget = None
+                self._last_resource_budget_physical = None
                 logger.error(f"[MODEL-LOAD-FAIL] Target model '{model_id}' failed to load: {e}")
                 raise
 
             self._active_model = model_id
             self._active_physical_model = target_physical_id
+            self._last_resource_budget = pending_budget
+            self._last_resource_budget_physical = target_physical_id if pending_budget is not None else None
             now = time.time()
             self._last_used[model_id] = now
             self._loaded_at[model_id] = now
             logger.info(f"[MODEL-LIFECYCLE] Model loaded successfully: {model_id}")
             return provider
+
+    @asynccontextmanager
+    async def execution_lease(self, model_id: str):
+        """Hold generation protection across model load, context resolution, allocation, and streaming."""
+        if self._is_generating:
+            raise EngineBusyError(
+                f"Engine is BUSY generating with active model '{self._generating_model or self._active_model}'."
+            )
+        self._is_generating = True
+        self._generating_model = model_id
+        try:
+            provider = await self._ensure_model_loaded(model_id)
+            if provider is None:
+                raise RuntimeError("No active inference provider")
+            ctx = self.get_effective_context(model_id)
+            if ctx is not None:
+                ctx_source = "resource_budget"
+            else:
+                cfg = self._model_configs.get(model_id, {})
+                raw_ctx = cfg.get("context_size")
+                if isinstance(raw_ctx, int) and not isinstance(raw_ctx, bool) and raw_ctx > 0:
+                    ctx = raw_ctx
+                    ctx_source = "model_config"
+                else:
+                    ctx = 2048
+                    ctx_source = "default"
+            snapshot = ExecutionSnapshot(
+                model_id=model_id,
+                physical_id=self.get_physical_identity(model_id),
+                provider_id=self._model_configs.get(model_id, {}).get("provider_id"),
+                effective_context_budget=int(ctx),
+                ctx_source=ctx_source,
+            )
+            yield provider, snapshot
+        finally:
+            self._is_generating = False
+            self._generating_model = None
+            self._last_used[model_id] = time.time()
+
+    def get_effective_context(self, model_id: str) -> Optional[int]:
+        """Return effective context budget only if it matches the currently active model or physical artifact."""
+        budget = self._last_resource_budget
+        if budget is None or self._active_model != model_id:
+            return None
+        if getattr(budget, "model_id", None) == model_id:
+            return int(budget.effective_context_budget)
+        if model_id in self._model_configs:
+            target_physical = self.get_physical_identity(model_id)
+            if self._last_resource_budget_physical is not None and self._last_resource_budget_physical == target_physical:
+                return int(budget.effective_context_budget)
+        return None
 
     async def _check_resources(self, required_vram_mb: int) -> None:
         """OBSERVABILITY / TELEMETRY ONLY.

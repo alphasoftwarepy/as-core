@@ -83,34 +83,48 @@ class ResourceBudgetResolver:
         profiles_map = model_cfg.get("profiles") or {}
         hw_override = profiles_map.get(hw_class) or {}
 
-        # Most restrictive applicable context limit
-        candidates_ctx: list[int] = [int(hw_profile.get("default_context_size", 2048))]
-        if model_cfg.get("context_size"):
-            candidates_ctx.append(int(model_cfg["context_size"]))
-        if model_cfg.get("model_max_context"):
-            candidates_ctx.append(int(model_cfg["model_max_context"]))
-        if hw_override.get("validated_context_size"):
-            candidates_ctx.append(int(hw_override["validated_context_size"]))
-        effective_ctx = min(candidates_ctx)
+        # Most restrictive applicable context limit (reject zero/negative/non-numeric)
+        def _pos_int(val: Any) -> Optional[int]:
+            if val is None or isinstance(val, bool):
+                return None
+            try:
+                iv = int(val)
+                return iv if iv > 0 else None
+            except (TypeError, ValueError):
+                return None
 
-        max_output = int(
-            hw_override.get("max_output_tokens")
-            or model_cfg.get("max_output_tokens")
-            or min(effective_ctx, 1024)
-        )
+        candidates_ctx: list[int] = []
+        hw_ctx = _pos_int(hw_profile.get("default_context_size", 2048))
+        if hw_ctx is not None:
+            candidates_ctx.append(hw_ctx)
+        for raw_ctx in (
+            model_cfg.get("context_size"),
+            model_cfg.get("model_max_context"),
+            hw_override.get("validated_context_size"),
+        ):
+            parsed = _pos_int(raw_ctx)
+            if parsed is not None:
+                candidates_ctx.append(parsed)
+        effective_ctx = min(candidates_ctx) if candidates_ctx else 2048
+
+        max_output = _pos_int(hw_override.get("max_output_tokens")) or _pos_int(model_cfg.get("max_output_tokens")) or min(effective_ctx, 1024)
         max_output = min(max_output, effective_ctx)
 
         ngl_raw = hw_override.get("n_gpu_layers", model_cfg.get("n_gpu_layers"))
         effective_ngl = int(ngl_raw) if ngl_raw is not None else None
 
         est_vram_raw = hw_override.get("estimated_vram_mb", model_cfg.get("estimated_vram_mb"))
-        est_vram = int(est_vram_raw) if est_vram_raw is not None else None
+        est_vram = _pos_int(est_vram_raw)
 
-        validation_status = str(
-            hw_override.get("validation_status")
-            or model_cfg.get("validation_status")
-            or ("validated" if est_vram is not None and effective_ngl is not None else "unvalidated")
-        )
+        explicit_status = hw_override.get("validation_status") or model_cfg.get("validation_status")
+        if explicit_status:
+            validation_status = str(explicit_status)
+        elif provider == "llamacpp":
+            validation_status = "validated" if (est_vram is not None and effective_ngl is not None) else "unvalidated"
+        elif provider in ("litert_embedded", "litert_cli"):
+            validation_status = "validated" if est_vram is not None else "unvalidated"
+        else:
+            validation_status = "unvalidated"
 
         # Eligibility check against real usable VRAM
         if est_vram is None:

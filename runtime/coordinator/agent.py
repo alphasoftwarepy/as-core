@@ -158,6 +158,7 @@ class AgentControlRunner:
         app_state=None,
         session_id: Optional[str] = None,
         capability_gate_open: bool = False,
+        leased_provider=None,
     ) -> ChatCompletionResponse:
         """Run the agent control loop in non-streaming mode."""
         step = 0
@@ -168,7 +169,10 @@ class AgentControlRunner:
             step += 1
             logger.info(f"[AGENT-LOOP] Step {step}/{MAX_AGENT_STEPS}")
             
-            result = await self.engine.generate(current_request)
+            if leased_provider is not None:
+                result = await leased_provider.generate(current_request)
+            else:
+                result = await self.engine.generate(current_request)
             assistant_content += result.text
             
             call = parse_capability_call(result.text)
@@ -254,6 +258,7 @@ class AgentControlRunner:
         app_state=None,
         session_id: Optional[str] = None,
         capability_gate_open: bool = False,
+        leased_provider=None,
     ) -> AsyncIterator[InferenceResult]:
         """Run the agent control loop in streaming mode, yielding tokens."""
         step = 0
@@ -264,7 +269,12 @@ class AgentControlRunner:
             logger.info(f"[AGENT-LOOP-STREAM] Step {step}/{MAX_AGENT_STEPS}")
             
             assistant_buffer = ""
-            async for chunk in self.engine.generate_stream(current_request):
+            stream_iter = (
+                leased_provider.generate_stream(current_request)
+                if leased_provider is not None
+                else self.engine.generate_stream(current_request)
+            )
+            async for chunk in stream_iter:
                 if chunk.text:
                     assistant_buffer += chunk.text
                     yield chunk

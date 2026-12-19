@@ -117,7 +117,9 @@ async def lifespan(app: FastAPI):
     # 4. Activate the configured provider
     await registry.set_active(settings.active_provider)
 
-    # 5. Create engine manager
+    # 5. Create engine manager with model-aware ResourceBudgetResolver
+    from config.resource_budget import ResourceBudgetResolver
+    resource_resolver = ResourceBudgetResolver(settings._config)
     engine = EngineManager(
         provider_registry=registry,
         hardware_info=hardware,
@@ -125,6 +127,7 @@ async def lifespan(app: FastAPI):
         model_unload_timeout=settings.model_unload_timeout_sec,
         model_absolute_lifetime=settings.model_absolute_lifetime_sec,
         anti_oom_threshold_mb=settings.anti_oom_threshold_mb,
+        resource_resolver=resource_resolver,
     )
 
     # 6. Register models

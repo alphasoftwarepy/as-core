@@ -184,7 +184,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
 
         t0 = time.time()
 
-        messages = self._parse_prompt_to_messages(request.prompt, request.system_prompt)
+        messages = self._resolve_messages(request)
         if messages:
             history = messages[:-1]
             query = messages[-1]["content"]
@@ -242,7 +242,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
         q = asyncio.Queue()
         loop = asyncio.get_running_loop()
 
-        messages = self._parse_prompt_to_messages(request.prompt, request.system_prompt)
+        messages = self._resolve_messages(request)
         if messages:
             history = messages[:-1]
             query = messages[-1]["content"]
@@ -357,6 +357,22 @@ class LiteRTEmbeddedProvider(InferenceProvider):
             elif isinstance(content, str):
                 return content
         return ""
+
+    def _resolve_messages(self, request: InferenceRequest) -> list[dict]:
+        """Prefer structured request.messages; fall back to legacy prompt parsing."""
+        if request.messages:
+            messages: list[dict] = []
+            has_system = any(m.get("role") == "system" for m in request.messages)
+            if request.system_prompt and not has_system:
+                messages.append({"role": "system", "content": request.system_prompt})
+            for m in request.messages:
+                role = m.get("role")
+                content = m.get("content")
+                if role in ("system", "user", "assistant") and content is not None:
+                    messages.append({"role": role, "content": content})
+            if messages:
+                return messages
+        return self._parse_prompt_to_messages(request.prompt, request.system_prompt)
 
     def _parse_prompt_to_messages(self, prompt: str, system_prompt: Optional[str] = None) -> list[dict]:
         """Reconstruct chat messages array from a compiled prompt string."""

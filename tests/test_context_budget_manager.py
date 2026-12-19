@@ -37,3 +37,30 @@ def test_current_message_overflow_returns_fits_false():
     res = mgr.allocate(effective_context_budget=512, reserved_output_tokens=128, system_prompt="Sys", messages=msgs)
     assert res.fits is False
     assert "exceeds" in res.reason
+
+
+def test_no_orphaned_assistant_at_start_after_trim():
+    mgr = ContextBudgetManager()
+    msgs = [
+        {"role": "user", "content": "u1 " * 120},
+        {"role": "assistant", "content": "a1 short"},
+        {"role": "user", "content": "u2 " * 20},
+        {"role": "assistant", "content": "a2 short"},
+        {"role": "user", "content": "final question"},
+    ]
+    # Budget allows u2 + a2 + final + a1, but NOT u1 -> a1 must also be dropped!
+    res = mgr.allocate(effective_context_budget=150, reserved_output_tokens=64, system_prompt="Sys", messages=msgs)
+    assert res.fits is True
+    assert res.messages[0]["role"] == "user"
+    assert res.messages[-1]["content"] == "final question"
+    assert res.dropped_turns >= 2
+
+
+def test_empty_history_and_no_input_mutation():
+    mgr = ContextBudgetManager()
+    original = [{"role": "user", "content": "hola"}]
+    snapshot = [dict(m) for m in original]
+    res = mgr.allocate(effective_context_budget=512, reserved_output_tokens=64, system_prompt="Sys", messages=original)
+    assert res.fits is True
+    assert res.messages == snapshot
+    assert original == snapshot

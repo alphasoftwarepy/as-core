@@ -297,10 +297,11 @@ async def chat_completions(
     )
 
     # Semantic parameter presets (Backend Parameter Ownership)
+    default_max_tokens = int(getattr(settings, "max_tokens", 1024) or 1024)
     PRESETS = {
-        "PRECISE": {"temperature": 0.1, "top_k": 10, "top_p": 0.9, "max_tokens": 4096},
-        "BALANCED": {"temperature": 0.5, "top_k": 40, "top_p": 0.95, "max_tokens": 4096},
-        "CREATIVE": {"temperature": 0.8, "top_k": 50, "top_p": 1.0, "max_tokens": 5120},
+        "PRECISE": {"temperature": 0.1, "top_k": 10, "top_p": 0.9, "max_tokens": default_max_tokens},
+        "BALANCED": {"temperature": 0.5, "top_k": 40, "top_p": 0.95, "max_tokens": default_max_tokens},
+        "CREATIVE": {"temperature": 0.8, "top_k": 50, "top_p": 1.0, "max_tokens": default_max_tokens},
     }
 
     from runtime.coordinator.profiles import PROFILE_TO_PRESET
@@ -356,26 +357,230 @@ async def chat_completions(
         for msg in body.messages
         if msg.content is not None and msg.role in ("system", "user", "assistant")
     ]
-    inference_request = InferenceRequest(
-        prompt=body.build_prompt(),
-        model_id=model_id,
-        temperature=temp,
-        max_tokens=max_tokens,
-        top_p=top_p,
-        top_k=top_k,
-        stop_sequences=body.stop or [],
-        stream=body.stream,
-        system_prompt=system_prompt,
-        messages=structured_messages or None,
-        request_id=request_id,
+
+    # Phase 4C / 3-4D.4: Bind model load, context resolution, allocation, and streaming
+    # under a single EngineManager.execution_lease when streaming standard chat.
+    from runtime.coordinator.context_budget import ContextBudgetManager
+    from providers.base import InferenceResult
+
+    def _build_budgeted_request(effective_ctx: int, ctx_source: str, provider_name: str):
+        max_safe_output = max(1, effective_ctx // 2)
+        out_source = getattr(body, "max_tokens_source", None) or (
+            "explicit" if "max_tokens" in body.model_fields_set and body.max_tokens is not None and body.max_tokens_source == "explicit" else "preset"
+        )
+        if getattr(body, "max_tokens_source", None) == "explicit" and max_tokens > max_safe_output:
+            err_msg = (
+                f"Requested max_tokens ({max_tokens}) exceeds the safe output limit "
+                f"({max_safe_output}) for effective context ({effective_ctx} tok)."
+            )
+            logger.warning(
+                f"[CONTEXT-BUDGET] model={model_id} provider={provider_name} "
+                f"ctx={effective_ctx} src={ctx_source} out_src=explicit "
+                f"req_out={max_tokens} max_safe_out={max_safe_output} result=REJECTED"
+            )
+            return None, err_msg
+
+        budget_res = ContextBudgetManager().allocate(
+            effective_context_budget=effective_ctx,
+            reserved_output_tokens=max_tokens,
+            system_prompt=system_prompt,
+            messages=structured_messages,
+        )
+        budget_status = "FIT" if budget_res.fits else "OVERFLOW"
+        in_budget = max(0, budget_res.effective_context_budget - budget_res.reserved_output_tokens)
+        logger.info(
+            f"[CONTEXT-BUDGET] model={model_id} provider={provider_name} "
+            f"ctx={budget_res.effective_context_budget} src={ctx_source} "
+            f"in_budget={in_budget} out_src={out_source} req_out={max_tokens} eff_out={budget_res.reserved_output_tokens} "
+            f"est_in={budget_res.estimated_input_tokens} "
+            f"kept={len(budget_res.messages)} dropped={budget_res.dropped_turns} "
+            f"method={budget_res.estimation_method} result={budget_status} reason={budget_res.reason!r}"
+        )
+        if not budget_res.fits:
+            return budget_res, None
+        _prompt_parts = []
+        for _m in budget_res.messages:
+            _r = _m.get("role")
+            _c = _m.get("content", "")
+            if _r == "system":
+                _prompt_parts.append(f"System: {_c}")
+            elif _r == "user":
+                _prompt_parts.append(f"User: {_c}")
+            elif _r == "assistant":
+                _prompt_parts.append(f"Assistant: {_c}")
+        _prompt_parts.append("Assistant:")
+        budgeted_prompt = "\n\n".join(_prompt_parts) if budget_res.messages else body.build_prompt()
+        inf_req = InferenceRequest(
+            prompt=budgeted_prompt,
+            model_id=model_id,
+            temperature=temp,
+            max_tokens=budget_res.reserved_output_tokens,
+            top_p=top_p,
+            top_k=top_k,
+            stop_sequences=body.stop or [],
+            stream=body.stream,
+            system_prompt=system_prompt,
+            messages=budget_res.messages or None,
+            request_id=request_id,
+        )
+        return budget_res, inf_req
+
+    capability_gate_open = manifest.capability_gate_open if manifest else False
+
+    if body.stream and not capability_gate_open and engine is not None and hasattr(engine, "execution_lease"):
+        # Apply state mutations post-inference dispatch (Subfase 1D)
+        if manifest:
+            try:
+                from runtime.coordinator.mutator import RuntimeStateMutator
+                RuntimeStateMutator.apply_state_mutations(db, contract, manifest)
+            except Exception as mut_err:
+                logger.warning(f"Failed to apply state mutations in streaming flow: {mut_err}")
+
+        async def _leased_stream():
+            try:
+                async with engine.execution_lease(model_id) as (provider, snap):
+                    budget_res, inf_req = _build_budgeted_request(
+                        effective_ctx=snap.effective_context_budget,
+                        ctx_source=snap.ctx_source,
+                        provider_name=snap.provider_id or model_cfg.get("provider", "unknown"),
+                    )
+                    if budget_res is None:
+                        yield InferenceResult(text=str(inf_req), finish_reason="error", model_id=snap.model_id)
+                        return
+                    if not budget_res.fits or inf_req is None:
+                        err_text = (
+                            f"The request exceeds the model's context limit ({budget_res.reason}). "
+                            "Please shorten the message or start a new chat."
+                        )
+                        yield InferenceResult(text=err_text, finish_reason="error", model_id=snap.model_id)
+                        return
+                    async for chunk in provider.generate_stream(inf_req):
+                        yield chunk
+            except Exception as lease_err:
+                yield InferenceResult(text=str(lease_err), finish_reason="error", model_id=model_id)
+
+        return StreamingResponse(
+            stream_inference_results(_leased_stream(), model_id, request_id, session_id, db),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
+                "X-Request-ID": request_id,
+            },
+        )
+
+    # Non-leased fallback (non-streaming, capability-gate agent loop, or legacy tests)
+    resolved_ctx = (
+        engine.get_effective_context(model_id)
+        if engine is not None and hasattr(engine, "get_effective_context")
+        else None
     )
+    if resolved_ctx is not None:
+        effective_ctx = int(resolved_ctx)
+        ctx_source = "resource_budget"
+    elif model_cfg.get("context_size"):
+        effective_ctx = int(model_cfg["context_size"])
+        ctx_source = "model_config"
+    else:
+        effective_ctx = int(getattr(settings, "max_context_length", 2048) or 2048)
+        ctx_source = "settings_default"
+
+    budget_res, inference_request = _build_budgeted_request(
+        effective_ctx=effective_ctx,
+        ctx_source=ctx_source,
+        provider_name=model_cfg.get("provider", "unknown"),
+    )
+    if budget_res is None:
+        if body.stream:
+            async def _invalid_out_stream():
+                yield InferenceResult(text=str(inference_request), finish_reason="error", model_id=model_id)
+            return StreamingResponse(
+                stream_inference_results(_invalid_out_stream(), model_id, request_id),
+                media_type="text/event-stream",
+                headers={
+                    "Cache-Control": "no-cache",
+                    "Connection": "keep-alive",
+                    "X-Accel-Buffering": "no",
+                    "X-Request-ID": request_id,
+                },
+            )
+        raise HTTPException(status_code=400, detail=str(inference_request))
+    if not budget_res.fits or inference_request is None:
+        err_text = (
+            f"The request exceeds the model's context limit ({budget_res.reason}). "
+            "Please shorten the message or start a new chat."
+        )
+        if body.stream:
+            async def _overflow_stream():
+                yield InferenceResult(text=err_text, finish_reason="error", model_id=model_id)
+            return StreamingResponse(
+                stream_inference_results(_overflow_stream(), model_id, request_id),
+                media_type="text/event-stream",
+                headers={
+                    "Cache-Control": "no-cache",
+                    "Connection": "keep-alive",
+                    "X-Accel-Buffering": "no",
+                    "X-Request-ID": request_id,
+                },
+            )
+        raise HTTPException(status_code=400, detail=err_text)
 
     from runtime.coordinator.agent import AgentControlRunner
     agent_runner = AgentControlRunner(engine)
-    capability_gate_open = manifest.capability_gate_open if manifest else False
 
     if body.stream:
-        # Streaming response (SSE) via AgentControlRunner
+        # Streaming response (SSE) via AgentControlRunner under single execution_lease
+        if manifest:
+            try:
+                from runtime.coordinator.mutator import RuntimeStateMutator
+                RuntimeStateMutator.apply_state_mutations(db, contract, manifest)
+            except Exception as mut_err:
+                logger.warning(f"Failed to apply state mutations in streaming flow: {mut_err}")
+
+        if engine is not None and hasattr(engine, "execution_lease"):
+            async def _leased_agent_stream():
+                try:
+                    async with engine.execution_lease(model_id) as (provider, snap):
+                        b_res, inf_req = _build_budgeted_request(
+                            effective_ctx=snap.effective_context_budget,
+                            ctx_source=snap.ctx_source,
+                            provider_name=snap.provider_id or model_cfg.get("provider", "unknown"),
+                        )
+                        if b_res is None:
+                            yield InferenceResult(text=str(inf_req), finish_reason="error", model_id=snap.model_id)
+                            return
+                        if not b_res.fits or inf_req is None:
+                            err_text = (
+                                f"The request exceeds the model's context limit ({b_res.reason}). "
+                                "Please shorten the message or start a new chat."
+                            )
+                            yield InferenceResult(text=err_text, finish_reason="error", model_id=snap.model_id)
+                            return
+                        async for chunk in agent_runner.run_inference_loop_stream(
+                            db=db,
+                            body=body,
+                            inference_request=inf_req,
+                            app_state=request.app,
+                            session_id=session_id,
+                            capability_gate_open=capability_gate_open,
+                            leased_provider=provider,
+                        ):
+                            yield chunk
+                except Exception as lease_err:
+                    yield InferenceResult(text=str(lease_err), finish_reason="error", model_id=model_id)
+
+            return StreamingResponse(
+                stream_inference_results(_leased_agent_stream(), model_id, request_id, session_id, db),
+                media_type="text/event-stream",
+                headers={
+                    "Cache-Control": "no-cache",
+                    "Connection": "keep-alive",
+                    "X-Accel-Buffering": "no",
+                    "X-Request-ID": request_id,
+                },
+            )
+
         result_stream = agent_runner.run_inference_loop_stream(
             db=db,
             body=body,
@@ -384,14 +589,6 @@ async def chat_completions(
             session_id=session_id,
             capability_gate_open=capability_gate_open,
         )
-
-        # Apply state mutations post-inference dispatch (Subfase 1D)
-        if manifest:
-            try:
-                from runtime.coordinator.mutator import RuntimeStateMutator
-                RuntimeStateMutator.apply_state_mutations(db, contract, manifest)
-            except Exception as mut_err:
-                logger.warning(f"Failed to apply state mutations in streaming flow: {mut_err}")
 
         return StreamingResponse(
             stream_inference_results(result_stream, model_id, request_id, session_id, db),
@@ -404,16 +601,41 @@ async def chat_completions(
             },
         )
     else:
-        # Non-streaming response via AgentControlRunner
+        # Non-streaming response via AgentControlRunner under single execution_lease
         start = time.perf_counter()
-        agent_response = await agent_runner.run_inference_loop(
-            db=db,
-            body=body,
-            inference_request=inference_request,
-            app_state=request.app,
-            session_id=session_id,
-            capability_gate_open=capability_gate_open,
-        )
+        if engine is not None and hasattr(engine, "execution_lease"):
+            async with engine.execution_lease(model_id) as (provider, snap):
+                b_res, inf_req = _build_budgeted_request(
+                    effective_ctx=snap.effective_context_budget,
+                    ctx_source=snap.ctx_source,
+                    provider_name=snap.provider_id or model_cfg.get("provider", "unknown"),
+                )
+                if b_res is None:
+                    raise HTTPException(status_code=400, detail=str(inf_req))
+                if not b_res.fits or inf_req is None:
+                    err_text = (
+                        f"The request exceeds the model's context limit ({b_res.reason}). "
+                        "Please shorten the message or start a new chat."
+                    )
+                    raise HTTPException(status_code=400, detail=err_text)
+                agent_response = await agent_runner.run_inference_loop(
+                    db=db,
+                    body=body,
+                    inference_request=inf_req,
+                    app_state=request.app,
+                    session_id=session_id,
+                    capability_gate_open=capability_gate_open,
+                    leased_provider=provider,
+                )
+        else:
+            agent_response = await agent_runner.run_inference_loop(
+                db=db,
+                body=body,
+                inference_request=inference_request,
+                app_state=request.app,
+                session_id=session_id,
+                capability_gate_open=capability_gate_open,
+            )
         elapsed_ms = (time.perf_counter() - start) * 1000
 
         # Apply state mutations post-inference dispatch (Subfase 1D)

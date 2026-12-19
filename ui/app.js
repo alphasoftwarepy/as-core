@@ -205,10 +205,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const presetProfileMap = {
-        CODE: { temp: 0.1, tokens: 4096 },
-        BALANCED: { temp: 0.5, tokens: 4096 },
-        CREATIVE: { temp: 0.8, tokens: 5120 },
-        AUTO: { temp: 0.5, tokens: 4096 }
+        CODE: { temp: 0.1, tokens: 1024 },
+        BALANCED: { temp: 0.5, tokens: 1024 },
+        CREATIVE: { temp: 0.8, tokens: 1024 },
+        AUTO: { temp: 0.5, tokens: 1024 }
     };
 
     function syncPresetFromProfile(profileVal) {
@@ -220,8 +220,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (elements.maxTokensInput) {
                 elements.maxTokensInput.value = config.tokens;
+                state.maxTokensSource = 'preset';
             }
         }
+    }
+
+    if (elements.maxTokensInput) {
+        elements.maxTokensInput.addEventListener('input', () => {
+            state.maxTokensSource = 'explicit';
+        });
     }
 
     function updateProfileSelection(val) {
@@ -258,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (elements.maxTokensInput) {
                 elements.maxTokensInput.value = config.tokens;
+                state.maxTokensSource = 'preset';
             }
         }
     });
@@ -342,6 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
             messages: state.chatHistory,
             temperature: parseFloat(elements.temperatureSlider.value),
             max_tokens: parseInt(elements.maxTokensInput.value, 10),
+            max_tokens_source: state.maxTokensSource || 'preset',
             stream: true
         };
 
