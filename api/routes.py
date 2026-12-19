@@ -482,7 +482,9 @@ async def get_status(request: Request):
         }
     status["selected_model"] = getattr(request.app.state, "selected_model", None)
     status["active_physical_model"] = status.get("active_physical_model") or getattr(engine, "active_physical_model", None) or status.get("active_model")
-    status["active_provider"] = getattr(getattr(engine, "registry", None), "active_provider_id", None) or (getattr(request.app.state, "settings", None).active_provider if getattr(request.app.state, "settings", None) else None)
+    phys = status["active_physical_model"] or ""
+    phys_provider = phys.split("::", 1)[0] if "::" in phys else None
+    status["active_provider"] = phys_provider or getattr(getattr(engine, "registry", None), "active_provider_id", None) or (getattr(request.app.state, "settings", None).active_provider if getattr(request.app.state, "settings", None) else None)
     return StatusResponse(**status)
 
 
@@ -491,8 +493,8 @@ async def get_status(request: Request):
 
 
 class ModelSelectRequest(BaseModel):
-    model: Optional[str] = None
-    model_id: Optional[str] = None
+    model: str | None = None
+    model_id: str | None = None
 
 
 @router.post("/models/select")

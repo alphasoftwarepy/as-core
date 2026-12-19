@@ -383,7 +383,9 @@ class LlamaCppProvider(InferenceProvider):
                                     break
                                 loop.call_soon_threadsafe(queue.put_nowait, data_part)
                 except Exception as ex:
-                    logger.debug(f"[LlamaCppProvider] Stream worker finalizado o interrumpido: {ex}")
+                    logger.error(
+                        f"[LlamaCppProvider] Stream worker error for model={request.model_id} req={request.request_id}: {ex}"
+                    )
                 finally:
                     loop.call_soon_threadsafe(queue.put_nowait, None)
 

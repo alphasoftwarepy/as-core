@@ -743,11 +743,29 @@
         </div>
     </div>
 
+    <!-- Model Switch Transition Overlay -->
+    <div id="modelSwitchOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modelSwitchTitle" style="position: fixed; inset: 0; z-index: 120; background: rgba(8, 11, 16, 0.72); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="modal-card" style="background: #111827; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; width: 100%; max-width: 440px; padding: 1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
+            <div class="flex items-center justify-between gap-2" style="margin-bottom: 0.75rem;">
+                <h3 id="modelSwitchTitle" style="font-size: 0.95rem; font-weight: 600; color: #e2e8f0; margin: 0;">SOLICITANDO CAMBIO</h3>
+                <button id="closeModelSwitchBtn" type="button" class="hidden" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem;" aria-label="Cerrar">✕</button>
+            </div>
+            <div style="font-size: 0.78rem; color: #cbd5e1; display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.75rem; margin-bottom: 0.85rem;">
+                <span style="color: #94a3b8;">Anterior:</span><span id="msPrevModel" class="font-mono">—</span>
+                <span style="color: #94a3b8;">Solicitado:</span><span id="msTargetModel" class="font-mono">—</span>
+                <span style="color: #94a3b8;">Provider:</span><span id="msProvider" class="font-mono">—</span>
+            </div>
+            <p id="modelSwitchMessage" style="font-size: 0.76rem; color: #94a3b8; line-height: 1.4; margin: 0;">
+                AS-Core está preparando el nuevo modelo. La primera respuesta puede tardar un poco más mientras se completa el cambio.
+            </p>
+        </div>
+    </div>
+
     <script src="/static/document_ui.js?v=1.3.0"></script>
     <script src="/static/capabilities_ui.js?v=1.3.0"></script>
     <script src="/static/skills_ui.js?v=1.3.0"></script>
     <script src="/static/memory_ui.js?v=1.0.0"></script>
-    <script src="/static/app.js?v=1.3.0"></script>
+    <script src="/static/app.js?v=1.3.1"></script>
 </body>
 
 </html>

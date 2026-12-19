@@ -97,19 +97,110 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.tempValue.textContent = e.target.value;
     });
 
-    async function updateModelSelection(val) {
-        if (!val) return;
+    let confirmedModel = elements.modelSelect?.value || elements.quickModelSelect?.value || 'chat';
+    let isSwitchingModel = false;
+
+    const msOverlay = document.getElementById('modelSwitchOverlay');
+    const msTitle = document.getElementById('modelSwitchTitle');
+    const msPrev = document.getElementById('msPrevModel');
+    const msTarget = document.getElementById('msTargetModel');
+    const msProvider = document.getElementById('msProvider');
+    const msMessage = document.getElementById('modelSwitchMessage');
+    const msCloseBtn = document.getElementById('closeModelSwitchBtn');
+    msCloseBtn?.addEventListener('click', () => msOverlay?.classList.add('hidden'));
+
+    function setModelSwitchOverlay(visible, title, prev, target, provider, msg, showClose = false) {
+        if (!msOverlay) return;
+        if (!visible) {
+            msOverlay.classList.add('hidden');
+            return;
+        }
+        if (msTitle) msTitle.textContent = title;
+        if (msPrev) msPrev.textContent = prev || '—';
+        if (msTarget) msTarget.textContent = target || '—';
+        if (msProvider) msProvider.textContent = provider || '—';
+        if (msMessage) msMessage.textContent = msg;
+        if (msCloseBtn) msCloseBtn.classList.toggle('hidden', !showClose);
+        msOverlay.classList.remove('hidden');
+    }
+
+    function restoreModelSelectors(val) {
         if (elements.modelSelect) elements.modelSelect.value = val;
         if (elements.quickModelSelect) elements.quickModelSelect.value = val;
-        if (elements.telModel) elements.telModel.textContent = val;
+    }
+
+    async function updateModelSelection(val) {
+        if (!val || isSwitchingModel) {
+            restoreModelSelectors(confirmedModel);
+            return;
+        }
+        if (val === confirmedModel) return;
+
+        const prevModel = confirmedModel;
+        isSwitchingModel = true;
+        if (elements.sendBtn) elements.sendBtn.disabled = true;
+
+        setModelSwitchOverlay(
+            true,
+            'SOLICITANDO CAMBIO',
+            prevModel,
+            val,
+            '—',
+            'AS-Core está preparando el nuevo modelo. La primera respuesta puede tardar un poco más mientras se completa el cambio.',
+            false
+        );
+
         try {
-            await fetch('/v1/models/select', {
+            if (msTitle) msTitle.textContent = 'CARGANDO NUEVO MODELO';
+            const res = await fetch('/v1/models/select', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ model: val })
             });
+            if (!res.ok) {
+                const errText = await res.text().catch(() => '');
+                throw new Error(`HTTP ${res.status}: ${errText || 'Error al seleccionar modelo'}`);
+            }
+
+            if (msTitle) msTitle.textContent = 'VERIFICANDO PROVIDER';
+            const statusRes = await fetch('/v1/status');
+            if (!statusRes.ok) {
+                throw new Error(`No se pudo confirmar estado (HTTP ${statusRes.status})`);
+            }
+            const statusData = await statusRes.json();
+            const activeModel = statusData.active_physical_model || statusData.selected_model || val;
+            const activeProvider = statusData.active_provider || '—';
+
+            confirmedModel = val;
+            restoreModelSelectors(confirmedModel);
+            if (elements.telModel) elements.telModel.textContent = activeModel;
+            if (elements.telProvider) elements.telProvider.textContent = activeProvider;
+
+            setModelSwitchOverlay(
+                true,
+                'MODELO LISTO',
+                prevModel,
+                confirmedModel,
+                activeProvider,
+                `Modelo activo confirmado en ${activeProvider}.`,
+                false
+            );
+            setTimeout(() => msOverlay?.classList.add('hidden'), 650);
         } catch (e) {
-            console.warn('Failed to select model on backend:', e);
+            console.error('[UI-MODEL-SWITCH] Failed to select model:', e);
+            restoreModelSelectors(prevModel);
+            setModelSwitchOverlay(
+                true,
+                'ERROR EN EL CAMBIO',
+                prevModel,
+                val,
+                '—',
+                `No se pudo cambiar a '${val}'. Se mantiene '${prevModel}'. Detalle: ${e.message}`,
+                true
+            );
+        } finally {
+            isSwitchingModel = false;
+            if (elements.sendBtn) elements.sendBtn.disabled = false;
         }
     }
 
