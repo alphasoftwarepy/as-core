@@ -337,9 +337,16 @@ async def chat_completions(
         f"-> preset_name={preset_name}"
     )
 
-    # Apply preset parameters
+    # Apply preset parameters; respect explicit valid client max_tokens (do not silently overwrite)
     temp = preset["temperature"]
-    max_tokens = preset["max_tokens"]
+    model_cfg = settings.models.get(model_id, {}) if settings and hasattr(settings, "models") else {}
+    model_max_output = model_cfg.get("max_output_tokens") or model_cfg.get("context_size")
+    if "max_tokens" in body.model_fields_set and body.max_tokens is not None:
+        max_tokens = body.max_tokens
+    else:
+        max_tokens = preset["max_tokens"]
+    if model_max_output and max_tokens > model_max_output:
+        max_tokens = model_max_output
     top_k = preset["top_k"]
     top_p = preset["top_p"]
 
