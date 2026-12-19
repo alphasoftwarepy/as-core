@@ -98,8 +98,8 @@ AS-Core has evolved from a local chat server into an extensible, project-centric
 
 AS-Core is built for "Real Hardware"—the laptops and desktops people actually own. While a dedicated GPU is recommended, our architecture is designed to remain responsive on mid-range systems.
 
-- **Optimized for:** Windows 10/11
-- **Focus:** Maximum performance per watt/GB on 16 GB RAM laptops with consumer GPUs.
+- **Reference Hardware (`PREDATOR_GREEN_FINAL`):** Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10 (Python `3.14.10` in `C:\as-core\.venv_predator`).
+- **Status:** **`GREEN` / FREEZE** — 86/86 mandatory regression tests passing. See [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md).
 
 ---
 
@@ -142,22 +142,27 @@ The install script will:
 
 ## 🧠 Model Setup & Supported Backends
 
-AS-Core uses a **Role-Based Architecture**. The internal logic maps cognitive roles to specialized models and backends:
+AS-Core uses a **Dual-Runtime Architecture** with **manual physical model selection** (SRMP — Single Resident Model Policy). Currently consolidated active baseline ([docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md)):
 
-| Role | Purpose | Supported Backends | Model Formats |
-|---|---|---|---|
-| **Chat / General** | General conversation and planning | LiteRT-LM / LLaMA.cpp | `.litertlm` / `.gguf` |
-| **Code** | Technical tasks and programming | LLaMA.cpp / LiteRT-LM | `.gguf` / `.litertlm` |
-| **Reasoning / MoE** | Deep analysis, MoE multi-expert routing | LLaMA.cpp (MoE Engine) | `.gguf` (e.g. OLMoE, Qwen-MoE) |
+### Active Inventory (5 Models, 2 Independent Runtimes)
+
+| Runtime | Role | Model | File | Notes |
+|---|---|---|---|---|
+| **LiteRT-LM `0.21.0`** (WebGPU / Direct3D 12) | `chat` / alias `code` | Gemma 4 E2B | `models/gemma/gemma-4-E2B-it.litertlm` | 1320 MB VRAM, 76.3–81.6 tok/s |
+| **LiteRT-LM `0.21.0`** (WebGPU / Direct3D 12) | `reasoning` | Gemma 4 E4B | `models/gemma/gemma-4-E4B-it.litertlm` | 3048 MB VRAM, 46.1–47.7 tok/s |
+| **llama.cpp build `10649`** (CUDA 12) | `olmoe` | OLMoE 1B-7B | `models/moe_poc/models/OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf` | `ngl=99`, 4388 MB VRAM, 161.5–176.6 tok/s |
+| **llama.cpp build `10649`** (CUDA 12) | `qwen3vl` | Qwen3VL 8B | `models/Dense/Qwen3VL-8B-Instruct-Q4_K_M.gguf` | `ngl=36`, 4838 MB VRAM, 32.4–33.9 tok/s (**text-only**, no `mmproj`) |
+| **llama.cpp build `10649`** (CUDA 12) | `codegemma` | CodeGemma 2B | `models/gemma/codegemma-2b-Q4_K_M.gguf` | `ngl=99`, 1784–1788 MB VRAM, 97.5–100.5 tok/s (**code completion / FIM specialist**) |
+
+> **Retired models (historical only, not active):** `gemma-4-E4B-it-Q4_0.gguf`, `qwen1.5-moe-a2.7b-q4_k_m.gguf`, and `gemma-3n-E2B-it-int4.litertlm` were retired during inventory optimization (**16.52 GB** reclaimed).
 
 ### Option A: LiteRT-LM Models (`.litertlm`)
-1. Create the directory: `models\gemma\`
-2. Download `.litertlm` models from [HuggingFace — litert-community](https://huggingface.co/google/gemma-3n-E2B-it-litert-lm).
-3. Place files at: `models\gemma\gemma-3n-E2B-it-int4.litertlm`
+1. Place `.litertlm` artifacts in `models\gemma\` (e.g., `gemma-4-E2B-it.litertlm`, `gemma-4-E4B-it.litertlm`).
+2. Configure roles in `config.yaml` under `litert_embedded`.
 
-### Option B: GGUF & MoE Models (`.gguf`)
-1. Place your `.gguf` models in the `models/` directory.
-2. For MoE models (such as `OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf` or `qwen1.5-moe-a2.7b-q4_k_m.gguf`), configure their path and backend in `config.yaml` or through the UI.
+### Option B: GGUF Models (`.gguf`)
+1. Place `.gguf` artifacts under `models\` (e.g., `models\moe_poc\models\OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf`, `models\Dense\Qwen3VL-8B-Instruct-Q4_K_M.gguf`, `models\gemma\codegemma-2b-Q4_K_M.gguf`).
+2. Configure path, `provider: "llamacpp"`, and per-model GPU layers in `config.yaml` or select manually from the UI.
 
 ---
 

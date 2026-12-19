@@ -165,3 +165,17 @@
 ### PHASE 2.12 — CORE REDUCTION AUDIT
 - **STATUS**: NOT_STARTED
 - **OBJECTIVE**: Clasificación final (KEEP, KEEP ON-DEMAND, SIMPLIFY, MERGE, REMOVE CANDIDATE).
+
+---
+
+## HARDWARE BASELINE — `PREDATOR_GREEN_FINAL` (2026-12-18)
+
+> Nota: Los resultados cognitivos de las Fases 2.0–2.1T registrados arriba corresponden a sus respectivos entornos y fechas históricas de septiembre y no fueron modificados.
+
+- **STATUS**: **GREEN / FREEZE** ([docs/PREDATOR_GREEN_FINAL.md](PREDATOR_GREEN_FINAL.md))
+- **HARDWARE**: Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10
+- **ENV**: `C:\as-core\.venv_predator` (Python `3.14.10`)
+- **RUNTIMES**: LiteRT-LM `0.21.0` (WebGPU / Direct3D 12) + llama.cpp build `10649` (CUDA 12)
+- **ACTIVE MODELS (5)**: `gemma-4-E2B-it.litertlm`, `gemma-4-E4B-it.litertlm`, `OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf` (`ngl=99`), `Qwen3VL-8B-Instruct-Q4_K_M.gguf` (`ngl=36`, solo texto), `codegemma-2b-Q4_K_M.gguf` (`ngl=99`, especialista code completion/FIM).
+- **REGRESSION**: **86 / 86 PASSED** (74/74 core + 12/12 providers/swap/UIX/cross-provider).
+- **DISK RECLAIMED**: **16.52 GB** (retirados `gemma-4-E4B-it-Q4_0.gguf`, `qwen1.5-moe-a2.7b-q4_k_m.gguf`, `gemma-3n-E2B-it-int4.litertlm`).

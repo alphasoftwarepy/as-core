@@ -182,3 +182,18 @@ El roadmap maestro organiza la evolución cognitiva de AS-Core en ocho bloques e
 - **Prioridad:** I+D (Línea paralela).
 - **Riesgo:** 🔴 RED si se integra a producción; 🟢 GREEN en su sandbox de investigación.
 - **Resultado Esperado:** Benchmarks cuantitativos y reportes comparativos frente a `llama.cpp`.
+
+---
+
+## ✅ HARDWARE BASELINE — `PREDATOR_GREEN_FINAL` (Completada & Congelada)
+
+> **Estado:** **`GREEN` / FREEZE** | **Fecha:** 2026-12-18 | **Informe:** [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md)
+
+- **Hardware de referencia:** Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10.
+- **Entorno operativo:** `C:\as-core\.venv_predator` (Python `3.14.10`).
+- **Dos runtimes independientes:**
+  - **LiteRT-LM `0.21.0` (WebGPU / Direct3D 12):** Gemma 4 E2B (`chat` / alias `code`, 1320 MB VRAM, 76.3–81.6 tok/s) y Gemma 4 E4B (`reasoning`, 3048 MB VRAM, 46.1–47.7 tok/s).
+  - **llama.cpp build `10649` (CUDA 12):** OLMoE 1B-7B (`ngl=99`, 4388 MB VRAM, 161.5–176.6 tok/s), Qwen3VL 8B (`ngl=36`, 4838 MB VRAM, 32.4–33.9 tok/s, **solo texto** sin `mmproj`) y CodeGemma 2B (`ngl=99`, 1784–1788 MB VRAM, 97.5–100.5 tok/s, **especialista en code completion / FIM**).
+- **Limpieza de inventario:** Retirados `gemma-4-E4B-it-Q4_0.gguf`, `qwen1.5-moe-a2.7b-q4_k_m.gguf` y `gemma-3n-E2B-it-int4.litertlm` (**16.52 GB** recuperados; `C:` libre: 409.94 GB).
+- **Regresión obligatoria:** **86 / 86 PASSED** (74/74 core + 12/12 providers/swap/UIX/cross-provider).
+- **Invariantes preservados:** SRMP, selección manual del modelo físico y perfiles ASUS intactos. Las fases cognitivas pendientes continúan en su estado original.
