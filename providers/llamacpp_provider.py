@@ -64,7 +64,11 @@ class LlamaCppProvider(InferenceProvider):
         startup_timeout_sec: float = 90.0,
     ) -> None:
         super().__init__()
-        self._server_bin_path = server_bin_path or r"C:\as-code\moe_poc\bins\llama-server.exe"
+        default_bin = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "models", "moe_poc", "bins", "llama-server.exe",
+        )
+        self._server_bin_path = server_bin_path or default_bin
         self._host = host
         self._port = port
         self._n_gpu_layers = n_gpu_layers
@@ -299,9 +303,11 @@ class LlamaCppProvider(InferenceProvider):
             resp_data = await loop.run_in_executor(None, self._http_post_json, url, payload)
             elapsed_sec = time.perf_counter() - t0
 
-            content = resp_data["choices"][0]["message"]["content"]
+            msg = resp_data["choices"][0].get("message", {})
+            content = msg.get("content") or ""
+            reasoning_text = msg.get("reasoning_content") or ""
             usage = resp_data.get("usage", {})
-            completion_tokens = usage.get("completion_tokens", len(content.split()))
+            completion_tokens = usage.get("completion_tokens", len((content or reasoning_text).split()))
             prompt_tokens = usage.get("prompt_tokens", 0)
 
             tok_s = completion_tokens / elapsed_sec if elapsed_sec > 0 else 0.0
@@ -317,6 +323,7 @@ class LlamaCppProvider(InferenceProvider):
                 tokens_per_sec=tok_s,
                 model_id=request.model_id,
                 provider_type=ProviderType.LLAMACPP.value,
+                reasoning_text=reasoning_text,
             )
         finally:
             self._status = ProviderStatus.READY
@@ -402,10 +409,11 @@ class LlamaCppProvider(InferenceProvider):
                     choices = chunk_json.get("choices", [])
                     if choices:
                         delta = choices[0].get("delta", {})
-                        token_text = delta.get("content", "")
+                        token_text = delta.get("content") or ""
+                        reasoning_chunk = delta.get("reasoning_content") or ""
                         finish_reason = choices[0].get("finish_reason")
 
-                        if token_text:
+                        if token_text or reasoning_chunk:
                             if first_token_time is None:
                                 first_token_time = time.perf_counter()
                                 self._last_ttft_ms = (first_token_time - t_start) * 1000.0
@@ -417,6 +425,7 @@ class LlamaCppProvider(InferenceProvider):
                                 tokens_generated=tokens_generated,
                                 model_id=request.model_id,
                                 provider_type=ProviderType.LLAMACPP.value,
+                                reasoning_text=reasoning_chunk,
                             )
                 except Exception:
                     continue

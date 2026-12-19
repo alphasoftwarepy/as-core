@@ -68,6 +68,7 @@ class InferenceResult:
     tokens_per_sec: float = 0.0
     model_id: str = ""
     provider_type: str = ""
+    reasoning_text: str = ""
 
 
 @dataclass

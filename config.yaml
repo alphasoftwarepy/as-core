@@ -14,7 +14,7 @@ server:
   port: 8000
   log_level: "INFO"
 
-# file: "models/gemma/gemma-3n-E2B-it-int4.litertlm"
+# file: "models/gemma/gemma-4-E2B-it.litertlm"
 # params_billions: 2.0
 # estimated_vram_mb: 1500
 # quantization: "int4"
@@ -22,12 +22,12 @@ server:
 # Model definitions
 models:
   chat:
-    id: "gemma-chat"
-    file: "models/gemma/gemma-3n-E2B-it-int4.litertlm"
+    id: "gemma-4-e2b"
+    file: "models/gemma/gemma-4-E2B-it.litertlm"
     type: "general"
     provider: "litert_embedded"
     params_billions: 2.0
-    estimated_vram_mb: 1500
+    estimated_vram_mb: 1320
     quantization: "int4"
     capabilities:
       - conversation
@@ -35,29 +35,29 @@ models:
       - analysis
       - brainstorming
       - explanations
-    source: "https://huggingface.co/litert-community/gemma-3n-E2B-it-litert-lm"
+    source: "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm"
   
   code:
-    id: "gemma-code"
-    file: "models/gemma/gemma-3n-E2B-it-int4.litertlm"
+    id: "gemma-4-e2b-code"
+    file: "models/gemma/gemma-4-E2B-it.litertlm"
     type: "coding"
     provider: "litert_embedded"
     params_billions: 2.0
-    estimated_vram_mb: 1500
+    estimated_vram_mb: 1320
     quantization: "int4"
     capabilities:
       - coding
       - generation
       - implementation
-    source: "https://huggingface.co/litert-community/gemma-3n-E2B-it-litert-lm"
+    source: "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm"
 
   reasoning:
-    id: "gemma-reasoning"
+    id: "gemma-4-e4b"
     file: "models/gemma/gemma-4-E4B-it.litertlm"
     type: "reasoning"
-    provider: "litert_cli"
+    provider: "litert_embedded"
     params_billions: 4.0
-    estimated_vram_mb: 3660
+    estimated_vram_mb: 3048
     quantization: "int4"
     capabilities:
       - architecture
@@ -66,41 +66,52 @@ models:
       - reasoning
     source: "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm"
 
-  moe_large:
-    id: "qwen-moe"
-    file: "moe_poc/models/qwen1.5-moe-a2.7b-q4_k_m.gguf"
-    type: "moe"
-    provider: "llamacpp"
-    params_billions: 14.3
-    estimated_vram_mb: 3893
-    quantization: "q4_k_m"
-    capabilities:
-      - conversation
-      - coding
-      - reasoning
-      - architecture
-      - analysis
-
   olmoe:
     id: "olmoe"
-    file: "moe_poc/models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf"
-    type: "moe_research"
+    file: "models/moe_poc/models/OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf"
+    type: "moe"
     provider: "llamacpp"
     params_billions: 6.9
-    estimated_vram_mb: 3900
+    estimated_vram_mb: 4388
     quantization: "q4_k_m"
     capabilities:
       - conversation
       - coding
       - reasoning
       - analysis
+
+  qwen3vl:
+    id: "qwen3vl-8b"
+    file: "models/Dense/Qwen3VL-8B-Instruct-Q4_K_M.gguf"
+    type: "general_dense"
+    provider: "llamacpp"
+    params_billions: 8.0
+    estimated_vram_mb: 4838
+    quantization: "q4_k_m"
+    capabilities:
+      - conversation
+      - coding
+      - reasoning
+      - analysis
+
+  codegemma:
+    id: "codegemma-2b"
+    file: "models/gemma/codegemma-2b-Q4_K_M.gguf"
+    type: "code_completion"
+    provider: "llamacpp"
+    params_billions: 2.0
+    estimated_vram_mb: 1788
+    quantization: "q4_k_m"
+    capabilities:
+      - coding
+      - completion
 
 # Provider configuration
 providers:
   active: "litert_embedded"
 
   llamacpp:
-    binary_path: "moe_poc/bins/llama-server.exe"
+    binary_path: "models/moe_poc/bins/llama-server.exe"
     host: "127.0.0.1"
     port: 8766
     n_gpu_layers: 10
@@ -151,6 +162,24 @@ profiles:
     kv_cache_max_mb: 2048
     model_unload_timeout_sec: 600
     enable_speculative: true
+
+  # Independent Predator Helios 300 profile (RTX 2060 6GB VRAM) — preserves ASUS profiles above
+  PREDATOR_RTX2060_6GB:
+    context_size: 4096
+    quantization: "q4_k_m"
+    max_vram_mb: 5120
+    active_model_policy: "single"
+    swap_strategy: "smart"
+    batch_size: 1
+    concurrent_requests: 1
+    kv_cache_max_mb: 1024
+    model_unload_timeout_sec: 300
+    anti_oom_threshold_mb: 500
+    enable_speculative: false
+    per_model_ngl:
+      olmoe: 99
+      qwen3vl: 36
+      codegemma: 99
 
 # Inference defaults
 inference:

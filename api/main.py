@@ -95,7 +95,7 @@ async def lifespan(app: FastAPI):
 
     llamacpp_cfg = settings._config.get("providers", {}).get("llamacpp", {})
     llamacpp_provider = LlamaCppProvider(
-        server_bin_path=llamacpp_cfg.get("binary_path", r"C:\as-code\moe_poc\bins\llama-server.exe"),
+        server_bin_path=llamacpp_cfg.get("binary_path", r"models/moe_poc/bins/llama-server.exe"),
         host=llamacpp_cfg.get("host", "127.0.0.1"),
         port=llamacpp_cfg.get("port", 8766),
         n_gpu_layers=llamacpp_cfg.get("n_gpu_layers", 10),

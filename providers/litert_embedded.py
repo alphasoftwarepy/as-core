@@ -15,9 +15,14 @@ import threading
 import time
 from typing import AsyncIterator, Optional
 
-# Ensure litert-lm site-packages is in path
-LITERT_LM_PATH = r"C:\Users\rva10\AppData\Roaming\uv\tools\litert-lm\Lib\site-packages"
-if LITERT_LM_PATH not in sys.path:
+import os
+
+# Optionally locate litert-lm installed via uv tools for the current user (or LITERT_LM_PATH env override)
+_default_uv_litert = os.path.join(
+    os.environ.get("APPDATA", ""), "uv", "tools", "litert-lm", "Lib", "site-packages"
+)
+LITERT_LM_PATH = os.environ.get("LITERT_LM_PATH", _default_uv_litert)
+if LITERT_LM_PATH and os.path.isdir(LITERT_LM_PATH) and LITERT_LM_PATH not in sys.path:
     sys.path.append(LITERT_LM_PATH)
 
 try:

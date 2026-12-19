@@ -115,10 +115,11 @@
                     <div class="flex items-center gap-1.5 bg-surface-800/90 border border-surface-700/60 rounded-lg px-2.5 py-1 text-xs shadow-sm">
                         <span class="text-[10px] text-accent-400 font-bold tracking-wider uppercase">MODELO:</span>
                         <select id="quickModelSelect" class="bg-transparent text-surface-100 text-xs font-semibold border-none outline-none cursor-pointer focus:ring-0">
-                            <option value="chat" class="bg-surface-900 text-surface-100">Gemma E2B (LiteRT)</option>
-                            <option value="reasoning" class="bg-surface-900 text-surface-100">Gemma E4B (LiteRT)</option>
-                            <option value="olmoe" class="bg-surface-900 text-surface-100">OLMoE (AS-Core MoE)</option>
-                            <option value="moe_large" class="bg-surface-900 text-surface-100">Qwen MoE — llama.cpp</option>
+                            <option value="chat" class="bg-surface-900 text-surface-100">Gemma 4 E2B (LiteRT-LM)</option>
+                            <option value="reasoning" class="bg-surface-900 text-surface-100">Gemma 4 E4B (LiteRT-LM)</option>
+                            <option value="olmoe" class="bg-surface-900 text-surface-100">OLMoE 1B-7B (llama.cpp CUDA)</option>
+                            <option value="qwen3vl" class="bg-surface-900 text-surface-100">Qwen3VL 8B — Texto (llama.cpp CUDA)</option>
+                            <option value="codegemma" class="bg-surface-900 text-surface-100">CodeGemma 2B — Código (llama.cpp CUDA)</option>
                         </select>
                     </div>
 
@@ -214,11 +215,12 @@
             <div class="setting-group flex-1 min-w-[200px]">
                 <label class="setting-label" for="modelSelect">Model / Backend</label>
                 <select id="modelSelect" class="setting-select w-full">
-                    <option value="chat">Gemma E2B — LiteRT (General Chat)</option>
-                    <option value="code">Gemma Code — LiteRT (Coding)</option>
-                    <option value="reasoning">Gemma E4B — LiteRT (Reasoning)</option>
-                    <option value="olmoe">OLMoE 1B-7B — AS-Core MoE (GPU-First)</option>
-                    <option value="moe_large">Qwen MoE 14.3B — llama.cpp (CUDA)</option>
+                    <option value="chat">Gemma 4 E2B — LiteRT-LM (General Chat)</option>
+                    <option value="code">Gemma 4 E2B — LiteRT-LM (Coding Alias)</option>
+                    <option value="reasoning">Gemma 4 E4B — LiteRT-LM (Reasoning)</option>
+                    <option value="olmoe">OLMoE 1B-7B — llama.cpp (High-Speed MoE CUDA)</option>
+                    <option value="qwen3vl">Qwen3VL 8B — llama.cpp (General Text CUDA)</option>
+                    <option value="codegemma">CodeGemma 2B — llama.cpp (Code Specialist CUDA)</option>
                 </select>
             </div>
 
