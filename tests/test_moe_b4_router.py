@@ -8,6 +8,7 @@ Valida en hardware real (NVIDIA GeForce GTX 1650 Ti):
 4. Normalización estricta: sum(weights) == 1.0.
 """
 
+import pathlib
 import numpy as np
 import pytest
 
@@ -16,7 +17,7 @@ from core.moe.cublas_backend import CuBLASBackend
 from core.moe.expert_registry import ExpertRegistry
 from core.moe.router import RealRouter, RoutingDecision
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

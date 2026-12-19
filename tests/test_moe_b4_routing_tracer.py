@@ -8,6 +8,7 @@ Valida:
 4. Persistencia en disco y reproducibilidad de trazas.
 """
 
+import pathlib
 import json
 import tempfile
 from pathlib import Path
@@ -20,7 +21,7 @@ from core.moe.expert_registry import ExpertRegistry
 from core.moe.router import RealRouter
 from core.moe.routing_tracer import RoutingTracer, RoutingTraceEvent
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

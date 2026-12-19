@@ -12,6 +12,7 @@ Valida en hardware real (NVIDIA GeForce GTX 1650 Ti):
 5. Trazabilidad multi-capa y multi-token.
 """
 
+import pathlib
 import time
 import numpy as np
 import pytest
@@ -24,7 +25,7 @@ from core.moe.residency_manager import ResidencyManager
 from core.moe.router import RealRouter
 from core.moe.vram_pool import VRAMExpertPool
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

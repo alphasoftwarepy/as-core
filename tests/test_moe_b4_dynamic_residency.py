@@ -9,6 +9,7 @@ Valida:
 5. Mantenimiento y precisión de métricas en tiempo real.
 """
 
+import pathlib
 import time
 import numpy as np
 import pytest
@@ -24,7 +25,7 @@ from core.moe.expert_registry import ExpertRegistry
 from core.moe.ram_warm_pool import RAMWarmPool
 from core.moe.router import RoutingDecision
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

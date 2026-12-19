@@ -51,8 +51,8 @@ class FrequencyAnalyzer:
 
     def __init__(
         self,
-        trace_path: Union[str, Path] = r"C:\as-code\moe_poc\data\routing_trace.jsonl",
-        model_path: Union[str, Path] = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf",
+        trace_path: Union[str, Path] = Path(__file__).resolve().parent.parent.parent / "models" / "moe_poc" / "data" / "routing_trace.jsonl",
+        model_path: Union[str, Path] = Path(__file__).resolve().parent.parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf",
     ):
         self.trace_path = Path(trace_path)
         self.model_path = Path(model_path)
@@ -487,7 +487,7 @@ class FrequencyAnalyzer:
     # =========================================================================
     # 9. EXPORTACIÓN DE REPORTES JSON
     # =========================================================================
-    def generate_all_reports(self, output_dir: Union[str, Path] = r"C:\as-code\moe_poc\data") -> Dict[str, Path]:
+    def generate_all_reports(self, output_dir: Union[str, Path] = Path(__file__).resolve().parent.parent.parent / "models" / "moe_poc" / "data") -> Dict[str, Path]:
         """Genera todos los reportes analíticos JSON requeridos en B4.3.6."""
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)

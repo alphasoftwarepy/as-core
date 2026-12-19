@@ -59,7 +59,8 @@ class RoutingTracer:
         buffer_flush_size: int = 1000,
     ):
         self.enabled = enabled
-        self.output_path = Path(output_file or r"C:\as-code\moe_poc\data\routing_trace.jsonl")
+        default_trace = Path(__file__).resolve().parent.parent.parent / "models" / "moe_poc" / "data" / "routing_trace.jsonl"
+        self.output_path = Path(output_file or default_trace)
         self.buffer_flush_size = buffer_flush_size
         self._buffer: List[RoutingTraceEvent] = []
         self._current_seq_id: int = 0

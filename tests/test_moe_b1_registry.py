@@ -6,6 +6,7 @@ Valida el descubrimiento dinámico, indexación precisa y agnosticismo sobre:
 - OLMoE-1B-7B (16 capas, 64 expertos, 8 activos)
 """
 
+import pathlib
 import os
 from pathlib import Path
 import pytest
@@ -14,8 +15,8 @@ from core.moe.expert_tensor import ExpertTensor, ExpertTensorSlice, ResidencyTie
 from core.moe.model_profile import ModelProfile
 from core.moe.expert_registry import ExpertRegistry
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
-OLMOE_PATH = r"C:\as-code\moe_poc\models\OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
+OLMOE_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf")
 
 # Módulos en memoria cacheados para velocidad de ejecución de tests
 _cached_qwen_registry = None

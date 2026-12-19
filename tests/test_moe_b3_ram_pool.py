@@ -8,6 +8,7 @@ Evalúa físicamente:
 4. Desalojo y recuperación de memoria física.
 """
 
+import pathlib
 import mmap
 import time
 from pathlib import Path
@@ -19,7 +20,7 @@ from core.moe.expert_tensor import ExpertTensor, ResidencyTier
 from core.moe.vram_pool import VRAMExpertPool
 from core.moe.ram_warm_pool import RAMWarmPool, WarmSlot
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

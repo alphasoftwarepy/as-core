@@ -9,6 +9,7 @@ Valida la conexión física dinámica entre RealRouter, ExpertRegistry y VRAMExp
 5. Inferencia multi-token dinámica y verificación estricta de seguridad de memoria.
 """
 
+import pathlib
 import time
 import numpy as np
 import pytest
@@ -20,7 +21,7 @@ from core.moe.residency_manager import ResidencyManager
 from core.moe.router import RealRouter
 from core.moe.vram_pool import VRAMExpertPool
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

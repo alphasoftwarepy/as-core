@@ -33,7 +33,7 @@ from router.smart_router import SmartRouter
 
 
 DATASET_PATH = ROOT / "benchmarks" / "phase_1_2_dataset.json"
-LLAMA_SERVER = ROOT / "moe_poc" / "bins" / "llama-server.exe"
+LLAMA_SERVER = ROOT / "models" / "moe_poc" / "bins" / "llama-server.exe"
 
 MODELS = {
     "e2b": {
@@ -47,14 +47,14 @@ MODELS = {
         "model_id": "audit-olmoe",
         "physical_name": "OLMoE-1B-7B-0924-Instruct Q4_K_M",
         "provider": "llamacpp",
-        "path": ROOT / "moe_poc" / "models" / "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf",
+        "path": ROOT / "models" / "moe_poc" / "models" / "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf",
         "estimated_vram_mb": 3900,
     },
     "qwen": {
         "model_id": "audit-qwen",
         "physical_name": "Qwen1.5-MoE-A2.7B Q4_K_M",
         "provider": "llamacpp",
-        "path": ROOT / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf",
+        "path": ROOT / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf",
         "estimated_vram_mb": 3893,
     },
 }

@@ -9,6 +9,7 @@ Valida la integración determinista entre RealRouter y ExpertRegistry:
 5. Verificación de cuantización individual (Q4_K / Q6_K / Q5_K).
 """
 
+import pathlib
 import numpy as np
 import pytest
 
@@ -17,7 +18,7 @@ from core.moe.cublas_backend import CuBLASBackend
 from core.moe.expert_registry import ExpertRegistry
 from core.moe.router import RealRouter, RoutedLayerDispatch
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

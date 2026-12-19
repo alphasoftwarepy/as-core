@@ -38,8 +38,9 @@ class CuBLASBackend:
         self.is_available = False
         
         # Localizar cublas64_12.dll
+        default_bins = str(Path(__file__).resolve().parent.parent.parent / "models" / "moe_poc" / "bins")
         search_dirs = [
-            bins_dir or r"C:\as-code\moe_poc\bins",
+            bins_dir or default_bins,
             r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.4\bin",
             r"C:\Windows\System32",
         ]

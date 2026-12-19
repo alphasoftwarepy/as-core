@@ -10,6 +10,7 @@ Valida:
 6. Reproducibilidad determinista bit-a-bit del pipeline analítico.
 """
 
+import pathlib
 import json
 import tempfile
 from pathlib import Path
@@ -17,8 +18,8 @@ import pytest
 
 from core.moe.frequency_analyzer import FrequencyAnalyzer
 
-TRACE_PATH = r"C:\as-code\moe_poc\data\routing_trace.jsonl"
-MODEL_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+TRACE_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "data" / "routing_trace.jsonl")
+MODEL_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")

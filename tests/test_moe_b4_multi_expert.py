@@ -8,6 +8,7 @@ Valida en hardware real (NVIDIA GeForce GTX 1650 Ti):
 4. Verificación de huella de memoria: solo los 4 expertos activos residen en VRAM (el 93.3% restante permanece aislado).
 """
 
+import pathlib
 import time
 import numpy as np
 import pytest
@@ -17,7 +18,7 @@ from core.moe.cublas_backend import CuBLASBackend
 from core.moe.expert_registry import ExpertRegistry
 from core.moe.multi_expert_executor import MultiExpertExecutor
 
-QWEN_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+QWEN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "qwen1.5-moe-a2.7b-q4_k_m.gguf")
 
 
 @pytest.fixture(scope="module")
