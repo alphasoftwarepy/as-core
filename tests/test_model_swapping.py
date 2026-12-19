@@ -6,6 +6,7 @@ Valida:
 2. Inicialización y ejecución correcta de Gemma 4 E4B con LiteRT CLI.
 """
 
+import pathlib
 import asyncio
 import os
 import pytest
@@ -17,8 +18,8 @@ from providers.litert_cli import LiteRTCLIProvider
 from providers.llamacpp_provider import LlamaCppProvider
 from providers.registry import ProviderRegistry
 
-LLAMACPP_BIN = r"C:\as-code\moe_poc\bins\llama-server.exe"
-QWEN_MODEL = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+LLAMACPP_BIN = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "bins" / "llama-server.exe")
+QWEN_MODEL = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf")
 GEMMA4_MODEL = r"models\gemma\gemma-4-E4B-it.litertlm"
 
 HAS_QWEN = os.path.exists(LLAMACPP_BIN) and os.path.exists(QWEN_MODEL)
@@ -53,7 +54,7 @@ def test_cross_provider_vram_release_on_model_swap():
             max_vram_mb=3900,
         )
         engine.register_model(
-            model_id="qwen-moe",
+            model_id="olmoe",
             model_path=QWEN_MODEL,
             model_type="moe",
             estimated_vram_mb=3893,
@@ -70,14 +71,14 @@ def test_cross_provider_vram_release_on_model_swap():
         # 1. Cargar Qwen MoE en llamacpp
         req_qwen = InferenceRequest(
             prompt="Di 'HOLA'",
-            model_id="qwen-moe",
+            model_id="olmoe",
             temperature=0.0,
             max_tokens=8,
             stream=False,
         )
         res_qwen = await engine.generate(req_qwen)
         assert res_qwen.tokens_generated > 0
-        assert await llamacpp_p.is_model_loaded("qwen-moe")
+        assert await llamacpp_p.is_model_loaded("olmoe")
         assert llamacpp_p._proc is not None  # Proceso activo
 
         # 2. Swap al modelo gemma-reasoning en litert_cli
@@ -85,7 +86,7 @@ def test_cross_provider_vram_release_on_model_swap():
         await engine._ensure_model_loaded("gemma-reasoning")
 
         # Comprobación estricta: llamacpp_p NO debe tener modelo ni proceso activo
-        assert not (await llamacpp_p.is_model_loaded("qwen-moe"))
+        assert not (await llamacpp_p.is_model_loaded("olmoe"))
         assert llamacpp_p._proc is None
 
         # Limpiar

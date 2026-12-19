@@ -18,11 +18,11 @@ from providers.base import InferenceRequest
 from providers.litert_embedded import LiteRTEmbeddedProvider
 from providers.registry import ProviderRegistry
 
-MODEL_E2B = r"models\gemma\gemma-3n-E2B-it-int4.litertlm"
+MODEL_E2B = r"models\gemma\gemma-4-E2B-it.litertlm"
 HAS_E2B = os.path.exists(MODEL_E2B)
 
 
-@pytest.mark.skipif(not HAS_E2B, reason="Requires models/gemma/gemma-3n-E2B-it-int4.litertlm")
+@pytest.mark.skipif(not HAS_E2B, reason="Requires models/gemma/gemma-4-E2B-it.litertlm")
 def test_embedded_model_residency_contract():
     """Validates the core physical residency contract:
     1 physical load, engine identity preserved across requests A -> A -> A, clean shutdown.
@@ -101,7 +101,7 @@ def test_cli_lacks_physical_residency():
     asyncio.run(_test())
 
 
-@pytest.mark.skipif(not HAS_E2B, reason="Requires models/gemma/gemma-3n-E2B-it-int4.litertlm")
+@pytest.mark.skipif(not HAS_E2B, reason="Requires models/gemma/gemma-4-E2B-it.litertlm")
 def test_logical_alias_reuses_physical_model():
     """Validates that two logical models (chat and code) pointing to the
     exact same physical artifact and provider reuse the resident engine

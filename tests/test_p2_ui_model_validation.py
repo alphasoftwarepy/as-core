@@ -9,6 +9,7 @@ Valida:
 5. Políticas Single-Active-Model anti-OOM en VRAM.
 """
 
+import pathlib
 import asyncio
 import os
 import pytest
@@ -25,8 +26,8 @@ from providers.llamacpp_provider import LlamaCppProvider
 from providers.registry import ProviderRegistry
 from router.smart_router import SmartRouter
 
-LLAMACPP_BIN = r"C:\as-code\moe_poc\bins\llama-server.exe"
-QWEN_MODEL = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+LLAMACPP_BIN = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "bins" / "llama-server.exe")
+QWEN_MODEL = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf")
 HAS_QWEN = os.path.exists(LLAMACPP_BIN) and os.path.exists(QWEN_MODEL)
 
 
@@ -45,11 +46,11 @@ def test_smart_router_auto_vs_manual_override():
     assert m3 == "chat"
 
     # Modo MANUAL: Override explícito
-    m4, _ = router.route("Write a python function", explicit_model="moe_large")
-    assert m4 == "moe_large"
+    m4, _ = router.route("Write a python function", explicit_model="olmoe")
+    assert m4 == "olmoe"
 
-    m5, _ = router.route("Hello world", explicit_model="qwen-moe")
-    assert m5 == "qwen-moe"
+    m5, _ = router.route("Hello world", explicit_model="qwen3vl")
+    assert m5 == "qwen3vl"
 
 
 def test_coordinator_manual_model_dispatch():
@@ -72,7 +73,7 @@ def test_coordinator_manual_model_dispatch():
             max_vram_mb=3900,
         )
         engine.register_model(
-            model_id="moe_large",
+            model_id="olmoe",
             model_path=QWEN_MODEL,
             model_type="moe",
             estimated_vram_mb=3893,
@@ -82,7 +83,7 @@ def test_coordinator_manual_model_dispatch():
         # Inferencia con override manual a moe_large
         req = InferenceRequest(
             prompt="Responde únicamente con la palabra 'CONFIRMADO'.",
-            model_id="moe_large",
+            model_id="olmoe",
             temperature=0.0,
             max_tokens=16,
             stream=False,
@@ -117,7 +118,7 @@ def test_multi_turn_context_continuity():
             max_vram_mb=3900,
         )
         engine.register_model(
-            model_id="qwen-moe",
+            model_id="qwen3vl",
             model_path=QWEN_MODEL,
             model_type="moe",
             estimated_vram_mb=3893,
@@ -134,7 +135,7 @@ def test_multi_turn_context_continuity():
 
         req = InferenceRequest(
             prompt=prompt_t2,
-            model_id="qwen-moe",
+            model_id="qwen3vl",
             temperature=0.0,
             max_tokens=32,
             stream=False,
@@ -167,7 +168,7 @@ def test_rag_context_injection_independence():
             max_vram_mb=3900,
         )
         engine.register_model(
-            model_id="qwen-moe",
+            model_id="qwen3vl",
             model_path=QWEN_MODEL,
             model_type="moe",
             estimated_vram_mb=3893,
@@ -183,7 +184,7 @@ def test_rag_context_injection_independence():
         req = InferenceRequest(
             prompt="Based on the provided context, what is the unlock code for project AS-Core? Answer with the code.",
             system_prompt=system_prompt,
-            model_id="qwen-moe",
+            model_id="qwen3vl",
             temperature=0.0,
             max_tokens=32,
             stream=False,

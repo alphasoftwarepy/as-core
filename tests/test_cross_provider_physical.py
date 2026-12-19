@@ -19,7 +19,7 @@ import psutil
 import pytest
 
 # Ensure litert-lm site-packages is in path
-LITERT_LM_PATH = r"C:\Users\rva10\AppData\Roaming\uv\tools\litert-lm\Lib\site-packages"
+LITERT_LM_PATH = os.environ.get("LITERT_LM_PATH", os.path.join(os.environ.get("APPDATA", ""), "uv", "tools", "litert-lm", "Lib", "site-packages"))
 if LITERT_LM_PATH not in sys.path:
     sys.path.append(LITERT_LM_PATH)
 
@@ -30,9 +30,9 @@ from providers.litert_embedded import LiteRTEmbeddedProvider
 from providers.llamacpp_provider import LlamaCppProvider
 from providers.registry import ProviderRegistry
 
-E2B_PATH = os.path.abspath("models/gemma/gemma-3n-E2B-it-int4.litertlm")
-MOE_BIN = os.path.abspath("moe_poc/bins/llama-server.exe")
-OLMOE_PATH = os.path.abspath("moe_poc/models/OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf")
+E2B_PATH = os.path.abspath("models/gemma/gemma-4-E2B-it.litertlm")
+MOE_BIN = os.path.abspath("models/moe_poc/bins/llama-server.exe")
+OLMOE_PATH = os.path.abspath("models/moe_poc/models/OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf")
 
 HAS_PREREQS = os.path.exists(E2B_PATH) and os.path.exists(MOE_BIN) and os.path.exists(OLMOE_PATH)
 

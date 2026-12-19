@@ -3,6 +3,7 @@ Tests for LlamaCppProvider — Windows CUDA Subprocess Integration (P1)
 ====================================================================
 """
 
+import pathlib
 import asyncio
 import os
 import pytest
@@ -20,8 +21,8 @@ from providers.llamacpp_provider import LlamaCppProvider
 from providers.registry import ProviderRegistry
 
 # Rutas estándar del modelo de prueba y binario
-BIN_PATH = r"C:\as-code\moe_poc\bins\llama-server.exe"
-MODEL_PATH = r"C:\as-code\moe_poc\models\qwen1.5-moe-a2.7b-q4_k_m.gguf"
+BIN_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "bins" / "llama-server.exe")
+MODEL_PATH = str(pathlib.Path(__file__).resolve().parent.parent / "models" / "moe_poc" / "models" / "OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf")
 HAS_LLAMACPP = os.path.exists(BIN_PATH) and os.path.exists(MODEL_PATH)
 
 
@@ -61,10 +62,10 @@ def test_llamacpp_process_lifecycle_and_health():
         assert provider.status == ProviderStatus.READY
 
         # 1. Cargar modelo
-        await provider.load_model("qwen-moe", MODEL_PATH)
-        assert await provider.is_model_loaded("qwen-moe") is True
+        await provider.load_model("olmoe", MODEL_PATH)
+        assert await provider.is_model_loaded("olmoe") is True
         assert await provider.health_check() is True
-        assert "qwen-moe" in await provider.loaded_models()
+        assert "olmoe" in await provider.loaded_models()
 
         metrics = await provider.get_metrics()
         assert metrics["backend"] == "llamacpp"
@@ -72,8 +73,8 @@ def test_llamacpp_process_lifecycle_and_health():
         assert metrics["process_pid"] is not None
 
         # 2. Descargar modelo
-        await provider.unload_model("qwen-moe")
-        assert await provider.is_model_loaded("qwen-moe") is False
+        await provider.unload_model("olmoe")
+        assert await provider.is_model_loaded("olmoe") is False
         assert await provider.health_check() is False
         assert await provider.loaded_models() == []
 
@@ -96,12 +97,12 @@ def test_llamacpp_atomic_generate():
             n_gpu_layers=10,
         )
         await provider.initialize()
-        await provider.load_model("qwen-moe", MODEL_PATH)
+        await provider.load_model("olmoe", MODEL_PATH)
 
         try:
             req = InferenceRequest(
                 prompt="Calcula 2 + 2 y responde únicamente con el número.",
-                model_id="qwen-moe",
+                model_id="olmoe",
                 temperature=0.0,
                 max_tokens=32,
                 stream=False,
@@ -131,12 +132,12 @@ def test_llamacpp_streaming_generation():
             n_gpu_layers=10,
         )
         await provider.initialize()
-        await provider.load_model("qwen-moe", MODEL_PATH)
+        await provider.load_model("olmoe", MODEL_PATH)
 
         try:
             req = InferenceRequest(
                 prompt="Cuenta del 1 al 5.",
-                model_id="qwen-moe",
+                model_id="olmoe",
                 temperature=0.0,
                 max_tokens=32,
                 stream=True,
@@ -168,13 +169,13 @@ def test_llamacpp_cancellation():
             n_gpu_layers=10,
         )
         await provider.initialize()
-        await provider.load_model("qwen-moe", MODEL_PATH)
+        await provider.load_model("olmoe", MODEL_PATH)
 
         try:
             req_id = "test-cancel-123"
             req = InferenceRequest(
                 prompt="Escribe un ensayo de 500 palabras sobre la historia de la computación.",
-                model_id="qwen-moe",
+                model_id="olmoe",
                 temperature=0.7,
                 max_tokens=500,
                 stream=True,
@@ -214,7 +215,7 @@ def test_llamacpp_engine_manager_e2e():
             max_vram_mb=3900,
         )
         engine.register_model(
-            model_id="qwen-moe",
+            model_id="olmoe",
             model_path=MODEL_PATH,
             model_type="moe",
             estimated_vram_mb=3893,
@@ -224,7 +225,7 @@ def test_llamacpp_engine_manager_e2e():
         try:
             req = InferenceRequest(
                 prompt="Hola mundo, responde 'OK'.",
-                model_id="qwen-moe",
+                model_id="olmoe",
                 temperature=0.0,
                 max_tokens=16,
             )

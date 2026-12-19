@@ -135,14 +135,14 @@ async def create_test_engine(spy: SpyProvider) -> EngineManager:
     # Chat and Code share the exact same physical model file (E2B)
     engine.register_model(
         model_id="chat",
-        model_path="models/gemma/gemma-3n-E2B-it-int4.litertlm",
+        model_path="models/gemma/gemma-4-E2B-it.litertlm",
         model_type="general",
         estimated_vram_mb=1500,
         provider_id=spy.provider_id,
     )
     engine.register_model(
         model_id="code",
-        model_path="models/gemma/gemma-3n-E2B-it-int4.litertlm",
+        model_path="models/gemma/gemma-4-E2B-it.litertlm",
         model_type="coding",
         estimated_vram_mb=1500,
         provider_id=spy.provider_id,
@@ -380,7 +380,7 @@ def test_r08_physical_aliases_preserve_identity_and_do_not_reload():
     CLASSIFICATION: PHYSICAL / CONTRACT (ALREADY SATISFIED - ACCIDENTAL GREEN)
     EXPECTED FUTURE CONTRACT:
         Switching between logical aliases that map to the identical physical canonical
-        file (e.g., 'chat' and 'code' -> gemma-3n-E2B-it-int4.litertlm) performs ZERO
+        file (e.g., 'chat' and 'code' -> gemma-4-E2B-it.litertlm) performs ZERO
         physical reloads because canonical identity matches.
     CURRENT BEHAVIOR:
         EngineManager._ensure_model_loaded checks canonical physical identity (Phase 0.2B/0.2C).
