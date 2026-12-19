@@ -26,6 +26,7 @@ models:
     file: "models/gemma/gemma-4-E2B-it.litertlm"
     type: "general"
     provider: "litert_embedded"
+    validation_status: "validated"
     params_billions: 2.0
     estimated_vram_mb: 1320
     quantization: "int4"
@@ -42,6 +43,7 @@ models:
     file: "models/gemma/gemma-4-E2B-it.litertlm"
     type: "coding"
     provider: "litert_embedded"
+    validation_status: "validated"
     params_billions: 2.0
     estimated_vram_mb: 1320
     quantization: "int4"
@@ -56,6 +58,7 @@ models:
     file: "models/gemma/gemma-4-E4B-it.litertlm"
     type: "reasoning"
     provider: "litert_embedded"
+    validation_status: "validated"
     params_billions: 4.0
     estimated_vram_mb: 3048
     quantization: "int4"
@@ -71,6 +74,7 @@ models:
     file: "models/moe_poc/models/OLMoE-1B-7B-0924-Instruct-Q4_K_M.gguf"
     type: "moe"
     provider: "llamacpp"
+    validation_status: "validated"
     params_billions: 6.9
     estimated_vram_mb: 4388
     quantization: "q4_k_m"
@@ -87,6 +91,7 @@ models:
     file: "models/Dense/Qwen3VL-8B-Instruct-Q4_K_M.gguf"
     type: "general_dense"
     provider: "llamacpp"
+    validation_status: "validated"
     params_billions: 8.0
     estimated_vram_mb: 4838
     quantization: "q4_k_m"
@@ -103,6 +108,7 @@ models:
     file: "models/gemma/codegemma-2b-Q4_K_M.gguf"
     type: "code_completion"
     provider: "llamacpp"
+    validation_status: "validated"
     params_billions: 2.0
     estimated_vram_mb: 1788
     quantization: "q4_k_m"

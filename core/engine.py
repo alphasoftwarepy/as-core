@@ -430,7 +430,7 @@ class EngineManager:
                     f"eligibility={budget.eligibility} status={budget.validation_status} "
                     f"reason={budget.reason!r}"
                 )
-                if budget.eligibility in ("UNSUITABLE", "UNVALIDATED") or budget.validation_status == "unvalidated":
+                if budget.eligibility in ("UNSUITABLE", "UNVALIDATED") or budget.validation_status != "validated":
                     self._active_model = None
                     self._active_physical_model = None
                     self._last_resource_budget = None

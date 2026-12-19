@@ -155,6 +155,23 @@ class RuntimeCoordinator:
 
         return "\n".join(lines).strip()
 
+_TRIVIAL_TURNS = frozenset({
+    "hola", "buenas", "buen dia", "buen día", "buenos dias", "buenos días",
+    "buenas tardes", "buenas noches", "hello", "hi", "hey",
+    "gracias", "muchas gracias", "thanks", "thank you",
+    "ok", "okay", "dale", "perfecto", "genial", "entendido", "listo",
+    "chao", "chau", "adios", "adiós", "bye",
+})
+
+
+def _is_trivial_turn(text: str) -> bool:
+    """Return True for short greetings/acknowledgments that need zero RAG, Graph, or Memory."""
+    if not text:
+        return True
+    cleaned = text.strip().lower().strip("!?.,;:¡¿")
+    return cleaned in _TRIVIAL_TURNS
+
+
 class PureCoordinator:
     def __init__(self):
         pass
@@ -167,7 +184,8 @@ class PureCoordinator:
         rag_service = None,
         memory_service = None,
         enable_rag: bool = True,
-        graph_provider: Optional[GraphProvider] = None
+        graph_provider: Optional[GraphProvider] = None,
+        input_token_budget: Optional[int] = None,
     ) -> ContextManifest:
         """
         Stateless & side-effect free assembly of the system prompt.
@@ -377,11 +395,42 @@ class PureCoordinator:
         memory_block = ""
         memory_vars_cnt = 0
         memory_tasks_cnt = 0
+        # Dynamic optional-context budget calculation (Stage 1)
+        # When input_token_budget is supplied, reserve core instructions + current user msg + history headroom
+        # and give ONLY the remaining pool to optional Memory/RAG/Graph blocks (no hardcoded 16000 chars).
+        dynamic_budget_active = (
+            isinstance(input_token_budget, int)
+            and not isinstance(input_token_budget, bool)
+            and input_token_budget > 0
+        )
+        if dynamic_budget_active:
+            core_tok = ((len(system_prompt) + 2) // 3) + 16
+            user_tok = max(1, (len(contract.user_message or "") + 2) // 3) + 8
+            history_reserve_tok = min(256, max(32, input_token_budget // 4))
+            optional_pool_tok = max(0, input_token_budget - core_tok - user_tok - history_reserve_tok)
+            optional_char_pool = optional_pool_tok * 3
+            char_budget = len(system_prompt) + optional_char_pool
+        else:
+            char_budget = 16000
+
+        def _remaining_opt_chars() -> int:
+            return max(0, char_budget - len(system_prompt) - 2)
+
+        trivial_turn = _is_trivial_turn(contract.user_message or "")
+
+        memory_vars_cnt = 0
+        memory_tasks_cnt = 0
         memory_obs_cnt = 0
-        if memory_service:
+        if memory_service and not trivial_turn and (not dynamic_budget_active or _remaining_opt_chars() > 0):
             memory_block = memory_service.format_prompt_block(db, contract.session_id)
             if memory_block:
-                system_prompt = f"{system_prompt}\n\n{memory_block}"
+                if dynamic_budget_active:
+                    rem = _remaining_opt_chars()
+                    if rem > 0:
+                        memory_block = memory_block[:rem]
+                        system_prompt = f"{system_prompt}\n\n{memory_block}"
+                else:
+                    system_prompt = f"{system_prompt}\n\n{memory_block}"
             
             from api.memory_models import MemoryVariable, MemoryTask, MemoryObservation
             try:
@@ -392,7 +441,7 @@ class PureCoordinator:
                 pass
 
         # 10. Inject RAG Context
-        if rag_service and enable_rag:
+        if rag_service and enable_rag and not trivial_turn and (not dynamic_budget_active or _remaining_opt_chars() > 0):
             mode = "thinking" if contract.model_id == "reasoning" else ("code" if contract.model_id == "code" else "normal")
             pipeline = "code" if contract.model_id == "code" else "chat"
             try:
@@ -404,24 +453,31 @@ class PureCoordinator:
                     session_id=contract.session_id,
                 )
                 if context:
-                    system_prompt = f"{system_prompt}\n\n{context}"
+                    if dynamic_budget_active:
+                        rem = _remaining_opt_chars()
+                        if rem > 0:
+                            context = context[:rem]
+                            system_prompt = f"{system_prompt}\n\n{context}"
+                    else:
+                        system_prompt = f"{system_prompt}\n\n{context}"
             except Exception:
                 pass
 
         # 10.5 Optional Graph Layer (Fail-Safe, Bounded, Post-RAG)
-        char_budget = 16000
         graph_used = False
         graph_entities_count = 0
         graph_relationships_count = 0
         graph_activation_reason: Optional[str] = None
         graph_enabled = False
 
-        if graph_provider is not None:
+        if graph_provider is not None and not trivial_turn:
             try:
                 graph_enabled = graph_provider.is_available()
             except Exception as avail_err:
                 logger.warning(f"[GRAPH-LAYER] Error checking provider availability: {avail_err}")
                 graph_enabled = False
+        elif trivial_turn:
+            graph_activation_reason = "Skipped: trivial turn"
 
         if graph_enabled:
             try:

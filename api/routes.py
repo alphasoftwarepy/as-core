@@ -253,6 +253,27 @@ async def chat_completions(
             logger.warning(f"Failed to instantiate GraphQueryEngine (degrading to RAG-only): {gp_err}")
             graph_provider = None
 
+        # Stage 2: Derive dynamic input_token_budget for PureCoordinator from active model budget
+        _hint_model_cfg = settings.models.get(model_id, {}) if settings and hasattr(settings, "models") else {}
+        _hint_ctx = (
+            engine.get_effective_context(model_id)
+            if engine is not None and hasattr(engine, "get_effective_context")
+            else None
+        )
+        if _hint_ctx is None:
+            _hint_ctx = int(
+                _hint_model_cfg.get("context_size")
+                or getattr(settings, "max_context_length", 2048)
+                or 2048
+            )
+        _hint_req_out = (
+            int(body.max_tokens)
+            if ("max_tokens" in body.model_fields_set and body.max_tokens is not None)
+            else int(getattr(settings, "max_tokens", 1024) or 1024)
+        )
+        _hint_safe_out = max(1, min(_hint_req_out, max(1, _hint_ctx // 2)))
+        _hint_input_budget = max(0, _hint_ctx - _hint_safe_out)
+
         manifest = pure_coord.assemble(
             db=db,
             contract=contract,
@@ -261,6 +282,7 @@ async def chat_completions(
             memory_service=memory_service,
             enable_rag=settings.enable_rag_mode,
             graph_provider=graph_provider,
+            input_token_budget=_hint_input_budget,
         )
         system_prompt = manifest.system_prompt_snapshot
         resolved_skill = manifest.active_skill
@@ -388,13 +410,22 @@ async def chat_completions(
         )
         budget_status = "FIT" if budget_res.fits else "OVERFLOW"
         in_budget = max(0, budget_res.effective_context_budget - budget_res.reserved_output_tokens)
+        _cbm = ContextBudgetManager()
+        _sys_tok = _cbm.count_tokens(system_prompt) if system_prompt else 0
+        _user_tok = _cbm.count_tokens(structured_messages[-1].get("content", "")) if structured_messages else 0
+        _hist_tok = sum(_cbm.count_tokens(m.get("content", "")) for m in structured_messages[:-1]) if len(structured_messages) > 1 else 0
+        _rag_on = bool(manifest.rag_enabled) if manifest else False
+        _graph_on = bool(getattr(manifest, "graph_used", False)) if manifest else False
+        _mem_cnt = int(getattr(manifest, "memory_variables_count", 0)) if manifest else 0
         logger.info(
             f"[CONTEXT-BUDGET] model={model_id} provider={provider_name} "
-            f"ctx={budget_res.effective_context_budget} src={ctx_source} "
-            f"in_budget={in_budget} out_src={out_source} req_out={max_tokens} eff_out={budget_res.reserved_output_tokens} "
-            f"est_in={budget_res.estimated_input_tokens} "
+            f"eff_ctx={budget_res.effective_context_budget} src={ctx_source} "
+            f"input_budget={in_budget} out_src={out_source} req_out={max_tokens} safe_out={budget_res.reserved_output_tokens} "
+            f"sys_tok={_sys_tok} user_tok={_user_tok} history_tok={_hist_tok} "
+            f"rag_active={_rag_on} graph_active={_graph_on} mem_vars={_mem_cnt} "
+            f"total_input_tok={budget_res.estimated_input_tokens} "
             f"kept={len(budget_res.messages)} dropped={budget_res.dropped_turns} "
-            f"method={budget_res.estimation_method} result={budget_status} reason={budget_res.reason!r}"
+            f"method={budget_res.estimation_method} overflow={not budget_res.fits} result={budget_status} reason={budget_res.reason!r}"
         )
         if not budget_res.fits:
             return budget_res, None

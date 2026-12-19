@@ -116,13 +116,13 @@ class ResourceBudgetResolver:
         est_vram_raw = hw_override.get("estimated_vram_mb", model_cfg.get("estimated_vram_mb"))
         est_vram = _pos_int(est_vram_raw)
 
-        explicit_status = hw_override.get("validation_status") or model_cfg.get("validation_status")
-        if explicit_status:
-            validation_status = str(explicit_status)
-        elif provider == "llamacpp":
-            validation_status = "validated" if (est_vram is not None and effective_ngl is not None) else "unvalidated"
-        elif provider in ("litert_embedded", "litert_cli"):
-            validation_status = "validated" if est_vram is not None else "unvalidated"
+        if "validation_status" in hw_override:
+            raw_status = hw_override.get("validation_status")
+        else:
+            raw_status = model_cfg.get("validation_status")
+        norm_status = str(raw_status).strip().lower() if raw_status is not None else ""
+        if norm_status in ("validated", "unvalidated", "unsuitable"):
+            validation_status = norm_status
         else:
             validation_status = "unvalidated"
 
