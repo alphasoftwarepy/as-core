@@ -356,6 +356,58 @@ class LlamaCppProvider(InferenceProvider):
         with urllib.request.urlopen(req, timeout=120.0) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
+    @staticmethod
+    def _classify_stream_error(ex: Exception) -> tuple[str, str, str]:
+        """Classify a stream exception into (kind, user_friendly_msg, log_detail)."""
+        if isinstance(ex, urllib.error.HTTPError):
+            raw_body = ""
+            try:
+                raw_body = ex.read(4096).decode("utf-8", errors="replace")
+            except Exception:
+                pass
+            err_msg = ""
+            err_type = ""
+            try:
+                parsed = json.loads(raw_body) if raw_body else {}
+                err_obj = parsed.get("error", {}) if isinstance(parsed, dict) else {}
+                err_msg = str(err_obj.get("message", ""))
+                err_type = str(err_obj.get("type", ""))
+            except Exception:
+                err_msg = raw_body[:240]
+
+            detail = f"HTTP {ex.code} ({err_type or 'http_error'}): {err_msg or ex.reason}"
+            if err_type == "exceed_context_size_error" or "exceeds the available context" in err_msg.lower():
+                return (
+                    "context_overflow",
+                    "The request exceeds the model's context limit. Please shorten the message or start a new chat.",
+                    detail,
+                )
+            return (
+                "http_error",
+                f"The inference server returned an error (HTTP {ex.code}).",
+                detail,
+            )
+
+        if isinstance(ex, TimeoutError) or "timed out" in str(ex).lower():
+            return (
+                "timeout",
+                "The inference request timed out.",
+                str(ex),
+            )
+
+        if isinstance(ex, (ConnectionResetError, BrokenPipeError, ConnectionAbortedError)) or "10054" in str(ex):
+            return (
+                "connection_reset",
+                "The connection to the inference server was interrupted.",
+                str(ex),
+            )
+
+        return (
+            "unexpected",
+            "The model could not process the request.",
+            str(ex),
+        )
+
     async def generate_stream(self, request: InferenceRequest) -> AsyncIterator[InferenceResult]:
         """Inferencia token-a-token reactiva mediante SSE (Server-Sent Events)."""
         if not await self.health_check():
@@ -369,12 +421,13 @@ class LlamaCppProvider(InferenceProvider):
         t_start = time.perf_counter()
         first_token_time: Optional[float] = None
         tokens_generated = 0
+        saw_terminal_finish = False
         url = f"http://{self._host}:{self._port}/v1/chat/completions"
         payload = self._build_openai_payload(request, stream=True)
 
         try:
             loop = asyncio.get_running_loop()
-            queue: asyncio.Queue[Optional[str]] = asyncio.Queue()
+            queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
 
             # Tarea en hilo para consumir el stream HTTP bloqueante
             def _stream_worker():
@@ -389,21 +442,25 @@ class LlamaCppProvider(InferenceProvider):
                     with urllib.request.urlopen(req, timeout=120.0) as resp:
                         for line in resp:
                             if cancel_event.is_set():
-                                break
+                                return
                             line_str = line.decode("utf-8", errors="replace").strip()
                             if not line_str or line_str.startswith(":"):
                                 continue
                             if line_str.startswith("data: "):
                                 data_part = line_str[6:].strip()
                                 if data_part == "[DONE]":
-                                    break
-                                loop.call_soon_threadsafe(queue.put_nowait, data_part)
+                                    return
+                                loop.call_soon_threadsafe(queue.put_nowait, ("data", data_part))
                 except Exception as ex:
-                    logger.error(
-                        f"[LlamaCppProvider] Stream worker error for model={request.model_id} req={request.request_id}: {ex}"
-                    )
+                    if not cancel_event.is_set():
+                        kind, friendly_msg, detail = self._classify_stream_error(ex)
+                        logger.error(
+                            f"[LlamaCppProvider] Stream worker error ({kind}) for "
+                            f"model={request.model_id} req={request.request_id}: {detail}"
+                        )
+                        loop.call_soon_threadsafe(queue.put_nowait, ("error", (kind, friendly_msg)))
                 finally:
-                    loop.call_soon_threadsafe(queue.put_nowait, None)
+                    loop.call_soon_threadsafe(queue.put_nowait, ("eof", None))
 
             worker_future = loop.run_in_executor(None, _stream_worker)
 
@@ -418,8 +475,19 @@ class LlamaCppProvider(InferenceProvider):
                     )
                     return
 
-                item = await queue.get()
-                if item is None:
+                ev_type, item = await queue.get()
+                if ev_type == "eof":
+                    break
+                if ev_type == "error":
+                    _kind, friendly_msg = item
+                    saw_terminal_finish = True
+                    yield InferenceResult(
+                        text=friendly_msg,
+                        finish_reason="error",
+                        tokens_generated=tokens_generated,
+                        model_id=request.model_id,
+                        provider_type=ProviderType.LLAMACPP.value,
+                    )
                     break
 
                 try:
@@ -437,6 +505,8 @@ class LlamaCppProvider(InferenceProvider):
                                 self._last_ttft_ms = (first_token_time - t_start) * 1000.0
 
                             tokens_generated += 1
+                            if finish_reason:
+                                saw_terminal_finish = True
                             yield InferenceResult(
                                 text=token_text,
                                 finish_reason=finish_reason,
@@ -444,6 +514,15 @@ class LlamaCppProvider(InferenceProvider):
                                 model_id=request.model_id,
                                 provider_type=ProviderType.LLAMACPP.value,
                                 reasoning_text=reasoning_chunk,
+                            )
+                        elif finish_reason:
+                            saw_terminal_finish = True
+                            yield InferenceResult(
+                                text="",
+                                finish_reason=finish_reason,
+                                tokens_generated=tokens_generated,
+                                model_id=request.model_id,
+                                provider_type=ProviderType.LLAMACPP.value,
                             )
                 except Exception:
                     continue
