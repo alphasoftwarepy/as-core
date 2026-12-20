@@ -27,6 +27,7 @@ models:
     type: "general"
     provider: "litert_embedded"
     validation_status: "validated"
+    context_size: 8192
     params_billions: 2.0
     estimated_vram_mb: 1320
     quantization: "int4"
@@ -44,6 +45,7 @@ models:
     type: "coding"
     provider: "litert_embedded"
     validation_status: "validated"
+    context_size: 8192
     params_billions: 2.0
     estimated_vram_mb: 1320
     quantization: "int4"
@@ -59,6 +61,7 @@ models:
     type: "reasoning"
     provider: "litert_embedded"
     validation_status: "validated"
+    context_size: 8192
     params_billions: 4.0
     estimated_vram_mb: 3048
     quantization: "int4"
@@ -79,7 +82,7 @@ models:
     estimated_vram_mb: 4388
     quantization: "q4_k_m"
     n_gpu_layers: 99
-    context_size: 2048
+    context_size: 4096
     capabilities:
       - conversation
       - coding
@@ -113,7 +116,7 @@ models:
     estimated_vram_mb: 1788
     quantization: "q4_k_m"
     n_gpu_layers: 99
-    context_size: 2048
+    context_size: 4096
     capabilities:
       - coding
       - completion

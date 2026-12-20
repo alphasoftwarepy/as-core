@@ -125,10 +125,16 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                     # PYTHON OBJECT CLEANUP: Collects dereferenced Python objects only; 0 impact on WebGPU/Dawn VRAM
                     gc.collect()
 
-                # Get context limit from settings
+                # Get per-model context limit from settings (fallback to global max_context_length)
                 try:
                     from config.settings import get_settings
-                    max_ctx = get_settings().max_context_length or 2048
+                    settings = get_settings()
+                    model_cfg = settings.models.get(model_id, {}) if hasattr(settings, "models") else {}
+                    raw_ctx = model_cfg.get("context_size")
+                    if isinstance(raw_ctx, int) and not isinstance(raw_ctx, bool) and raw_ctx > 0:
+                        max_ctx = raw_ctx
+                    else:
+                        max_ctx = settings.max_context_length or 2048
                 except Exception:
                     max_ctx = 2048
 

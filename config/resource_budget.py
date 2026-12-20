@@ -94,9 +94,6 @@ class ResourceBudgetResolver:
                 return None
 
         candidates_ctx: list[int] = []
-        hw_ctx = _pos_int(hw_profile.get("default_context_size", 2048))
-        if hw_ctx is not None:
-            candidates_ctx.append(hw_ctx)
         for raw_ctx in (
             model_cfg.get("context_size"),
             model_cfg.get("model_max_context"),
@@ -105,7 +102,10 @@ class ResourceBudgetResolver:
             parsed = _pos_int(raw_ctx)
             if parsed is not None:
                 candidates_ctx.append(parsed)
-        effective_ctx = min(candidates_ctx) if candidates_ctx else 2048
+        if candidates_ctx:
+            effective_ctx = min(candidates_ctx)
+        else:
+            effective_ctx = _pos_int(hw_profile.get("default_context_size", 2048)) or 2048
 
         max_output = _pos_int(hw_override.get("max_output_tokens")) or _pos_int(model_cfg.get("max_output_tokens")) or min(effective_ctx, 1024)
         max_output = min(max_output, effective_ctx)
