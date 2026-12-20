@@ -197,3 +197,14 @@ El roadmap maestro organiza la evolución cognitiva de AS-Core en ocho bloques e
 - **Limpieza de inventario:** Retirados `gemma-4-E4B-it-Q4_0.gguf`, `qwen1.5-moe-a2.7b-q4_k_m.gguf` y `gemma-3n-E2B-it-int4.litertlm` (**16.52 GB** recuperados; `C:` libre: 409.94 GB).
 - **Regresión obligatoria:** **86 / 86 PASSED** (74/74 core + 12/12 providers/swap/UIX/cross-provider).
 - **Invariantes preservados:** SRMP, selección manual del modelo físico y perfiles ASUS intactos. Las fases cognitivas pendientes continúan en su estado original.
+
+---
+
+## ✅ HARDENING DE CONTEXTO & 8K PREDATOR (2026-12-20)
+
+> **Estado:** **`GREEN`** | **Commit:** `f5fae46` | **Dev Note:** [dev-notes/2026-12-20_context-hardening-and-8k-predator.md](dev-notes/2026-12-20_context-hardening-and-8k-predator.md)
+
+- **Phase 3–4E (`902672f`):** F-01 `execution_lease` en las 3 rutas HTTP (standard streaming, capability-gate streaming, non-streaming), F-02 dedup de `system`, F-08 cap de salida al 50% y contrato explícito `max_tokens_source`.
+- **F-04 & Dynamic Context Orchestrator Stages 1–3 (`f6fab9c`):** `validation_status` explícito *fail-closed* en los 6 perfiles, `input_token_budget` dinámico en `PureCoordinator.assemble()` y bypass de turnos triviales (**394/394 PASSED**).
+- **Per-Model `context_size` (`f5fae46`):** `chat`/`code` (`8192`), `reasoning` (`8192`), `codegemma` (`4096`), `olmoe` (`4096`), `qwen3vl` (`2048`, `4K` validado como capacidad experimental). `litert_embedded.py` lee `context_size` por modelo y `ResourceBudgetResolver` usa `default_context_size` solo como fallback.
+- **Pendiente:** smoke test UIX manual en `8K`/`4K`/`2K`, gates estructurados de relevancia para RAG/Memory + asignación proporcional del pool, y F-03 (fase tool-calling).

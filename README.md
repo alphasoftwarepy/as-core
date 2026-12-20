@@ -99,7 +99,7 @@ AS-Core has evolved from a local chat server into an extensible, project-centric
 AS-Core is built for "Real Hardware"—the laptops and desktops people actually own. While a dedicated GPU is recommended, our architecture is designed to remain responsive on mid-range systems.
 
 - **Reference Hardware (`PREDATOR_GREEN_FINAL`):** Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10 (Python `3.14.10` in `C:\as-core\.venv_predator`).
-- **Status:** **`GREEN` / FREEZE** — 86/86 mandatory regression tests passing. See [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md).
+- **Status:** **`GREEN` / FREEZE** — 86/86 Predator baseline + 394/394 non-MoE regression tests passing. Per-model context windows enabled (`8K` Gemma 4 E2B/E4B, `4K` OLMoE/CodeGemma, `2K` Qwen3VL). See [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md) and [dev-notes/2026-12-20_context-hardening-and-8k-predator.md](dev-notes/2026-12-20_context-hardening-and-8k-predator.md).
 
 ---
 
