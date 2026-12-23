@@ -63,6 +63,7 @@ class LlamaCppProvider(InferenceProvider):
         context_size: int = 2048,
         startup_timeout_sec: float = 90.0,
         per_model_config: Optional[Dict[str, Dict[str, Any]]] = None,
+        send_top_k: bool = False,
     ) -> None:
         super().__init__()
         default_bin = os.path.join(
@@ -76,6 +77,7 @@ class LlamaCppProvider(InferenceProvider):
         self._context_size = context_size
         self._startup_timeout_sec = startup_timeout_sec
         self._per_model_config: Dict[str, Dict[str, Any]] = per_model_config or {}
+        self._send_top_k = bool(send_top_k)
 
         # Estado del subproceso y modelo activo
         self._proc: Optional[subprocess.Popen] = None
@@ -302,6 +304,11 @@ class LlamaCppProvider(InferenceProvider):
         }
         if request.stop_sequences:
             payload["stop"] = request.stop_sequences
+        sent_top_k = False
+        if self._send_top_k and isinstance(request.top_k, int) and not isinstance(request.top_k, bool) and request.top_k > 0:
+            payload["top_k"] = request.top_k
+            sent_top_k = True
+        logger.info(f"[PARAM-APPLY] provider=llamacpp top_k={request.top_k} sent={sent_top_k}")
         return payload
 
     async def generate(self, request: InferenceRequest) -> InferenceResult:

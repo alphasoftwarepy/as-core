@@ -131,6 +131,7 @@ providers:
     port: 8766
     n_gpu_layers: 10
     context_size: 2048
+    send_top_k: false
 
   litert_cli:
     backend: "gpu"

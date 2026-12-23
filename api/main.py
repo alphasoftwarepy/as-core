@@ -111,6 +111,7 @@ async def lifespan(app: FastAPI):
         n_gpu_layers=llamacpp_cfg.get("n_gpu_layers", 10),
         context_size=llamacpp_cfg.get("context_size", 2048),
         per_model_config=per_model_cfg,
+        send_top_k=bool(llamacpp_cfg.get("send_top_k", False)),
     )
     registry.register("llamacpp", llamacpp_provider)
 
