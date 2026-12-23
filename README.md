@@ -40,7 +40,12 @@ AS-Core provides a local-first cognitive workspace centered around projects that
 
 AS-Core has evolved from a local chat server into an extensible, project-centric cognitive workspace runtime.
 
-* **Phase 0 — Hardened Runtime Lifecycle Baseline (Latest):**
+* **Reasoning & Deliberation Hardening (Phases 0–2 — Latest, `off` by default):**
+  - **LiteRT-LM Streaming & Sampling (`73d5c08`, `e43ba04`):** Migrated from deprecated `send_message_async` to `send_message_stream`; gated `SamplerConfig(temperature, top_k, top_p)` and native `max_output_tokens` behind `providers.litert_embedded.apply_sampling: false`.
+  - **llama.cpp `top_k` Propagation (`3200af1`):** Gated `top_k` payload forwarding behind `providers.llamacpp.send_top_k: false`.
+  - **Reasoning Channel & SSE Visibility (`6df80ae`):** Extracted `Message.channels['thought']` into `InferenceResult.reasoning_text` with `ThinkingConfig` + `filter_channel_content_from_kv_cache=True` (per-model `thinking: "off"` default). Added `reasoning_visibility` modes (`off` default / `trace` hash-only log / `stream` separate `delta.reasoning_content`), strictly isolated from `content`, `assistant_buffer`, SQLite, and Working Memory.
+  - See [docs/REASONING_CHANNEL.md](docs/REASONING_CHANNEL.md) and [docs/2026-12-23_reasoning-phases-0-2.md](docs/2026-12-23_reasoning-phases-0-2.md).
+* **Phase 0 — Hardened Runtime Lifecycle Baseline:**
   - **Single-User Inference Guarantee:** Strict deterministic enforcement of `MAX ACTIVE PHYSICAL INFERENCE = 1`. Incompatible concurrent requests receive immediate `finish_reason="busy"` without race conditions.
   - **Load Serialization (`_load_lock`):** Double-checked asynchronous locking prevents concurrent physical loads and VRAM collisions (e.g., startup warmup vs user requests).
   - **Generic Cross-Provider Swaps:** Fully verified transition contract between **LiteRT-LM** (dense) and **LLaMA.cpp** (MoE/GGUF) with clean process termination and VRAM reclaim.
@@ -98,7 +103,7 @@ AS-Core has evolved from a local chat server into an extensible, project-centric
 
 AS-Core is built for "Real Hardware"—the laptops and desktops people actually own. While a dedicated GPU is recommended, our architecture is designed to remain responsive on mid-range systems.
 
-- **Reference Hardware (`PREDATOR_GREEN_FINAL`):** Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10 (Python `3.14.10` in `C:\as-core\.venv_predator`).
+- **Reference Hardware (`PREDATOR_GREEN_FINAL`):** Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10 (Python `3.14.10` in a local virtual environment such as `.venv_predator`).
 - **Status:** **`GREEN` / FREEZE** — 86/86 Predator baseline + 394/394 non-MoE regression tests passing. Per-model context windows enabled (`8K` Gemma 4 E2B/E4B, `4K` OLMoE/CodeGemma, `2K` Qwen3VL). See [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md) and [dev-notes/2026-12-20_context-hardening-and-8k-predator.md](dev-notes/2026-12-20_context-hardening-and-8k-predator.md).
 
 ---
@@ -241,9 +246,23 @@ Because AS-Core exposes an **OpenAI-compatible API**, you can connect it directl
 
 ---
 
+## 📚 Documentation Index
+
+- [ROADMAP.md](ROADMAP.md) — Implemented phases, planned Reasoning/Validation/Agent phases, and long-term direction
+- [docs/REASONING_CHANNEL.md](docs/REASONING_CHANNEL.md) — Provider sampling flags, `ThinkingConfig`, and `OFF`/`TRACE`/`STREAM` SSE contract
+- [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md) — Dual-runtime hardware baseline and verified throughput
+- [docs/2026-12-23_reasoning-phases-0-2.md](docs/2026-12-23_reasoning-phases-0-2.md) — Chronological record of Reasoning Phases 0–2
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines and repository conventions
+
 ## 🤝 Contributing
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines. Run test suites with:
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines. Run the focused Reasoning & Provider unit test suite with:
+
+```powershell
+pytest tests/test_litert_stream_api.py tests/test_llamacpp_payload_topk.py tests/test_litert_sampling.py tests/test_reasoning_channel_providers.py tests/test_streaming_reasoning.py -v
+```
+
+Or run the full test suite:
 
 ```powershell
 pytest tests/

@@ -190,7 +190,7 @@ El roadmap maestro organiza la evolución cognitiva de AS-Core en ocho bloques e
 > **Estado:** **`GREEN` / FREEZE** | **Fecha:** 2026-12-18 | **Informe:** [docs/PREDATOR_GREEN_FINAL.md](docs/PREDATOR_GREEN_FINAL.md)
 
 - **Hardware de referencia:** Acer Predator Helios 300 — Intel Core i7-10750H, NVIDIA RTX 2060 6 GB VRAM, 16 GB RAM, Windows 10.
-- **Entorno operativo:** `C:\as-core\.venv_predator` (Python `3.14.10`).
+- **Entorno operativo:** entorno virtual local (`.venv_predator`, Python `3.14.10`).
 - **Dos runtimes independientes:**
   - **LiteRT-LM `0.21.0` (WebGPU / Direct3D 12):** Gemma 4 E2B (`chat` / alias `code`, 1320 MB VRAM, 76.3–81.6 tok/s) y Gemma 4 E4B (`reasoning`, 3048 MB VRAM, 46.1–47.7 tok/s).
   - **llama.cpp build `10649` (CUDA 12):** OLMoE 1B-7B (`ngl=99`, 4388 MB VRAM, 161.5–176.6 tok/s), Qwen3VL 8B (`ngl=36`, 4838 MB VRAM, 32.4–33.9 tok/s, **solo texto** sin `mmproj`) y CodeGemma 2B (`ngl=99`, 1784–1788 MB VRAM, 97.5–100.5 tok/s, **especialista en code completion / FIM**).
@@ -208,3 +208,20 @@ El roadmap maestro organiza la evolución cognitiva de AS-Core en ocho bloques e
 - **F-04 & Dynamic Context Orchestrator Stages 1–3 (`f6fab9c`):** `validation_status` explícito *fail-closed* en los 6 perfiles, `input_token_budget` dinámico en `PureCoordinator.assemble()` y bypass de turnos triviales (**394/394 PASSED**).
 - **Per-Model `context_size` (`f5fae46`):** `chat`/`code` (`8192`), `reasoning` (`8192`), `codegemma` (`4096`), `olmoe` (`4096`), `qwen3vl` (`2048`, `4K` validado como capacidad experimental). `litert_embedded.py` lee `context_size` por modelo y `ResourceBudgetResolver` usa `default_context_size` solo como fallback.
 - **Pendiente:** smoke test UIX manual en `8K`/`4K`/`2K`, gates estructurados de relevancia para RAG/Memory + asignación proporcional del pool, y F-03 (fase tool-calling).
+
+---
+
+## 🧠 REASONING & DELIBERATION TRACK (Actualizado: 2026-12-23)
+
+> **Estado de referencia:** `main` en commit `6df80ae` | **Guía técnica:** [docs/REASONING_CHANNEL.md](docs/REASONING_CHANNEL.md) | **Dev Note:** [docs/2026-12-23_reasoning-phases-0-2.md](docs/2026-12-23_reasoning-phases-0-2.md)
+
+| Fase | Alcance | Estado | Notas clave |
+|---|---|---|---|
+| **Fase 0** (0.1 / 0.2 / 0.3 / 0.4) | Sondeo dinámico de contratos (`litert-lm 0.21.0`, `llama-server b10649`) y línea base ciega del piloto (19 IDs × 4 modelos) | **IMPLEMENTED / VERIFIED** | Gemma 4 E2B/E4B exponen `Message.channels['thought']`; `SamplerConfig` y `top_k=10` verificados; OLMoE y Qwen3-VL Instruct emitieron `reasoning_content=0c` en las condiciones ensayadas. |
+| **Fase 1** (1.3 / 1.1 / 1.2) | `send_message_stream`, flag `send_top_k` (`llama.cpp`), flag `apply_sampling` (`SamplerConfig` + `max_output_tokens` en LiteRT) | **IMPLEMENTED / VERIFIED** | Commits `73d5c08`, `3200af1`, `e43ba04`. Flags en `false` por defecto. |
+| **Fase 2** (2.1 / 2.2) | Reasoning Channel separado (`ThinkingConfig`, `filter_channel_content_from_kv_cache=True`, `OFF`/`TRACE`/`STREAM` en SSE) | **IMPLEMENTED / VERIFIED** | Commit `6df80ae`. `thinking: "off"` y `reasoning_visibility: "off"` por defecto. `14/14` unit tests + GPU M1/M2 verificados. |
+| **Fase 3** | Reasoning Profile (`PROFILE_REASONING` + prompt aditivo) y evaluación A/B con parámetros equivalentes | **PLANNED** | Requiere autorización antes de modificar `profiles.py`/`prompts.py` o activar flags. |
+| **Fase 4** | Validación determinista observacional de restricciones (JSON, viñetas, límite de palabras) sin segunda llamada LLM | **PLANNED** | Solo observacional (`mode: off|observe`). |
+| **Fase 5** | Integración deliberativa en Agent Control Loop, ejecución real de capacidades y aprobaciones HITL | **PLANNED** | Diferida hasta estabilizar Fases 3–4 con evidencia medida. |
+| **Post-Fase 5** | Autenticación y aislamiento multiusuario | **PENDING** | `runtime_mode: "multi_user"` reservado (*fail-fast* en `EngineManager`). |
+| **Post-Fase 5** | Integración profunda con IDE / VS Code | **PENDING** | Hoy compatible solo vía endpoint OpenAI (`/v1`). |
