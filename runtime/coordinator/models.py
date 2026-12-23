@@ -68,8 +68,10 @@ class RuntimeContract(BaseModel):
     timestamp: float
 
     # Cognitive profile: controls behavior, NOT physical model (Phase 1.4B)
-    # AUTO | BALANCED | CREATIVE | CODE — None is treated as AUTO
+    # AUTO | BALANCED | CREATIVE | CODE | REASONING — None is treated as AUTO
     profile: Optional[str] = None
+    # Independent reasoning effort: NORMAL | HIGH (Fase B)
+    reasoning_effort: Optional[str] = "NORMAL"
 
     # Deterministic Continuity extension fields
     snapshot: Optional[SessionSnapshot] = None
@@ -107,7 +109,8 @@ class ContextManifest(BaseModel):
 
     # Cognitive profile resolved for this request (Phase 1.4B/1.4C)
     prompt_family: Optional[str] = None  # SOFTWARE_PROMPT | GENERAL_PROMPT | BUSINESS_PROMPT | None
-    resolved_profile: Optional[str] = None  # BALANCED | CREATIVE | CODE
+    resolved_profile: Optional[str] = None  # BALANCED | CREATIVE | CODE | REASONING
+    reasoning_effort: Optional[str] = "NORMAL"
 
     # Decisión de continuidad determinística
     continuity_decision: Optional[ContinuityDecision] = None

@@ -85,6 +85,7 @@ class InferenceRequest:
     stream: bool = True
     system_prompt: Optional[str] = None
     messages: Optional[list[dict[str, str]]] = None
+    reasoning_effort: Optional[str] = None
 
     # Internal tracking
     request_id: str = ""

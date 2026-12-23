@@ -263,7 +263,8 @@ class PureCoordinator:
         root_prompt = resolve_root_prompt(lang, prompt_family)
 
         system_prompt = root_prompt
-        if resolved_profile == PROFILE_REASONING:
+        _effort = str(getattr(contract, "reasoning_effort", "NORMAL") or "NORMAL").strip().upper()
+        if resolved_profile == PROFILE_REASONING or _effort == "HIGH":
             reasoning_block = resolve_reasoning_prompt(lang)
             system_prompt = f"{system_prompt}\n\n{reasoning_block}"
 
@@ -583,6 +584,7 @@ class PureCoordinator:
             system_prompt_snapshot=system_prompt,
             prompt_family=prompt_family,
             resolved_profile=resolved_profile,
+            reasoning_effort=_effort,
             continuity_decision=decision,
             capability_gate_open=capability_gate_open,
             graph_enabled=graph_enabled,

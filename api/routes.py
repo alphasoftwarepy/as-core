@@ -230,6 +230,7 @@ async def chat_completions(
         manual_skill=skill_id,
         timestamp=time.time(),
         profile=body.profile,
+        reasoning_effort=(body.reasoning_effort or "NORMAL"),
         snapshot=snapshot,
         language_confidence_threshold=2,
         explicit_reset=any(user_message.lower().startswith(cmd) for cmd in ['/reset', '/clear', '/new'])
@@ -452,6 +453,7 @@ async def chat_completions(
             stream=body.stream,
             system_prompt=system_prompt,
             messages=budget_res.messages or None,
+            reasoning_effort=(body.reasoning_effort or "NORMAL"),
             request_id=request_id,
         )
         return budget_res, inf_req

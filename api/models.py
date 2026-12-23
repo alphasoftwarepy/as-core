@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 
 # ── Cognitive Profiles ─────────────────────────────────────────
 CognitiveProfile = Literal["AUTO", "BALANCED", "CREATIVE", "CODE", "REASONING"]
+ReasoningEffort = Literal["NORMAL", "HIGH"]
 
 
 # ── Request Models ─────────────────────────────────────────────
@@ -56,6 +57,10 @@ class ChatCompletionRequest(BaseModel):
     profile: Optional[CognitiveProfile] = Field(
         default="AUTO",
         description="Cognitive profile: AUTO | BALANCED | CREATIVE | CODE | REASONING. Controls behavior, NOT physical model.",
+    )
+    reasoning_effort: Optional[ReasoningEffort] = Field(
+        default="NORMAL",
+        description="Independent reasoning effort: NORMAL | HIGH. Does NOT change preset or physical model.",
     )
     preset: Optional[str] = Field(
         default=None,
