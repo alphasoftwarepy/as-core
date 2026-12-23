@@ -8,9 +8,14 @@ from runtime.coordinator.intent import analyze_intent
 from runtime.coordinator.workflow import load_workflow_state, update_workflow, process_task_progression, predict_next_workflow_state
 from runtime.coordinator.suggestions import get_suggested_skills
 from runtime.coordinator.continuity_resolver import DeterministicContinuityResolver
-from runtime.coordinator.prompts import resolve_root_prompt
+from runtime.coordinator.prompts import resolve_root_prompt, resolve_reasoning_prompt
 from runtime.coordinator.workflow_continuation import WorkflowContinuationResolver
-from runtime.coordinator.profiles import resolve_cognitive_profile as _resolve_profile_fn, PROFILE_BALANCED, PROFILE_CODE
+from runtime.coordinator.profiles import (
+    resolve_cognitive_profile as _resolve_profile_fn,
+    PROFILE_BALANCED,
+    PROFILE_CODE,
+    PROFILE_REASONING,
+)
 
 
 logger = logging.getLogger("as-code.runtime.coordinator")
@@ -258,6 +263,9 @@ class PureCoordinator:
         root_prompt = resolve_root_prompt(lang, prompt_family)
 
         system_prompt = root_prompt
+        if resolved_profile == PROFILE_REASONING:
+            reasoning_block = resolve_reasoning_prompt(lang)
+            system_prompt = f"{system_prompt}\n\n{reasoning_block}"
 
         # 7. Inject Skill Prompt
         if resolved_skill and skill_service:

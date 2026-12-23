@@ -39,6 +39,30 @@ PROMPT_FAMILIES: Dict[str, Dict[str, str]] = {
     }
 }
 
+REASONING_PROMPTS: Dict[str, str] = {
+    "ES": (
+        "Antes de responder:\n"
+        "1. Lee todos los datos, cifras y restricciones del enunciado antes de afirmar que falta información.\n"
+        "2. Realiza los cálculos en pasos breves, comprueba el resultado y conserva las unidades.\n"
+        "3. Identifica contradicciones y datos realmente faltantes sin inventar cifras ni normas.\n"
+        "4. Respeta los formatos, límites y cantidades solicitados.\n"
+        "5. Da primero la conclusión y después la justificación mínima; responde directamente las preguntas simples."
+    ),
+    "EN": (
+        "Before answering:\n"
+        "1. Read all data, figures, and constraints in the prompt before claiming information is missing.\n"
+        "2. Perform calculations in brief steps, verify the result, and preserve units.\n"
+        "3. Identify contradictions and genuinely missing data without inventing figures or rules.\n"
+        "4. Follow requested formats, limits, and counts strictly.\n"
+        "5. Give the conclusion first followed by minimal justification; answer simple questions directly."
+    ),
+}
+
+def resolve_reasoning_prompt(lang: str) -> str:
+    """Resolve the additive REASONING_PROMPT block for ES/EN."""
+    normalized_lang = "ES" if lang == "ES" else "EN"
+    return REASONING_PROMPTS[normalized_lang]
+
 def resolve_root_prompt(lang: str, prompt_family: Optional[str]) -> str:
     """
     Resolve the root prompt template based on language and prompt family.

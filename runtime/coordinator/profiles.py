@@ -26,28 +26,31 @@ from typing import Optional
 
 # ── Profile constants ─────────────────────────────────────────────
 
-PROFILE_BALANCED = "BALANCED"
-PROFILE_CREATIVE = "CREATIVE"
-PROFILE_CODE     = "CODE"
-PROFILE_AUTO     = "AUTO"
+PROFILE_BALANCED  = "BALANCED"
+PROFILE_CREATIVE  = "CREATIVE"
+PROFILE_CODE      = "CODE"
+PROFILE_REASONING = "REASONING"
+PROFILE_AUTO      = "AUTO"
 
 
 # ── Profile → Prompt family mapping ──────────────────────────────
 
 PROFILE_TO_PROMPT_FAMILY: dict[str, Optional[str]] = {
-    PROFILE_CODE:     "SOFTWARE_PROMPT",
-    PROFILE_BALANCED: None,   # None → resolve_root_prompt uses GENERAL_PROMPT
-    PROFILE_CREATIVE: None,
-    PROFILE_AUTO:     None,
+    PROFILE_CODE:      "SOFTWARE_PROMPT",
+    PROFILE_BALANCED:  None,   # None → resolve_root_prompt uses GENERAL_PROMPT
+    PROFILE_CREATIVE:  None,
+    PROFILE_REASONING: None,   # Additive REASONING_PROMPT injected by coordinator
+    PROFILE_AUTO:      None,
 }
 
 # ── Profile → Preset mapping ──────────────────────────────────────
 
 PROFILE_TO_PRESET: dict[str, str] = {
-    PROFILE_CODE:     "PRECISE",
-    PROFILE_BALANCED: "BALANCED",
-    PROFILE_CREATIVE: "CREATIVE",
-    PROFILE_AUTO:     "BALANCED",  # AUTO fallback is BALANCED preset
+    PROFILE_CODE:      "PRECISE",
+    PROFILE_BALANCED:  "BALANCED",
+    PROFILE_CREATIVE:  "CREATIVE",
+    PROFILE_REASONING: "PRECISE",
+    PROFILE_AUTO:      "BALANCED",  # AUTO fallback is BALANCED preset
 }
 
 
@@ -71,7 +74,7 @@ def resolve_cognitive_profile(
     """
     # Level 1: Explicit override (non-AUTO wins immediately)
     if explicit_override and explicit_override != PROFILE_AUTO:
-        if explicit_override in (PROFILE_BALANCED, PROFILE_CREATIVE, PROFILE_CODE):
+        if explicit_override in (PROFILE_BALANCED, PROFILE_CREATIVE, PROFILE_CODE, PROFILE_REASONING):
             return explicit_override
 
     # Level 2: Skill prompt family
