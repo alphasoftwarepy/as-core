@@ -264,7 +264,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                     with self._engine.create_conversation(messages=history) as conv:
                         self._active_conversations[request.request_id] = conv
                         try:
-                            for chunk in conv.send_message_async(query):
+                            for chunk in conv.send_message_stream(query):
                                 loop.call_soon_threadsafe(q.put_nowait, chunk)
                         finally:
                             self._active_conversations.pop(request.request_id, None)
