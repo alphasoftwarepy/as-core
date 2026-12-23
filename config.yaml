@@ -31,6 +31,9 @@ models:
     params_billions: 2.0
     estimated_vram_mb: 1320
     quantization: "int4"
+    reasoning:
+      thinking: "off"
+      thinking_token_budget: null
     capabilities:
       - conversation
       - planning
@@ -65,6 +68,9 @@ models:
     params_billions: 4.0
     estimated_vram_mb: 3048
     quantization: "int4"
+    reasoning:
+      thinking: "off"
+      thinking_token_budget: null
     capabilities:
       - architecture
       - analysis
@@ -139,6 +145,8 @@ providers:
 
   litert_embedded:
     apply_sampling: false
+
+reasoning_visibility: "off"
 
   litert_compiled:
     # Stub — requires ai-edge-litert + DirectXShaderCompiler

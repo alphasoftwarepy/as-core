@@ -490,8 +490,11 @@ async def chat_completions(
             except Exception as lease_err:
                 yield InferenceResult(text=str(lease_err), finish_reason="error", model_id=model_id)
 
+        _reas_vis = str(getattr(settings, "_config", {}).get("reasoning_visibility", "off") or "off")
         return StreamingResponse(
-            stream_inference_results(_leased_stream(), model_id, request_id, session_id, db),
+            stream_inference_results(
+                _leased_stream(), model_id, request_id, session_id, db, reasoning_visibility=_reas_vis
+            ),
             media_type="text/event-stream",
             headers={
                 "Cache-Control": "no-cache",

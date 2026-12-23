@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import uuid
@@ -45,18 +46,31 @@ async def stream_inference_results(
     completion_id: str | None = None,
     session_id: str | None = None,
     db: Session | None = None,
+    reasoning_visibility: str = "off",
 ) -> AsyncIterator[str]:
     """Convert inference result chunks to SSE-formatted strings.
 
     Yields strings in the format: "data: {json}\n\n"
     Final message: "data: [DONE]\n\n"
 
+    reasoning_visibility:
+      - "off"    (default): drops reasoning_text; SSE JSON is byte-identical to legacy.
+      - "trace"           : logs length + sha256 only (never content); SSE unchanged.
+      - "stream"          : emits separate SSE chunk with delta.reasoning_content.
+                            NEVER enters assistant_buffer, SQLite, or history.
+
     Guarantees exactly one terminal lifecycle event per generation.
     """
+    mode = (reasoning_visibility or "off").strip().lower()
+    if mode not in ("off", "trace", "stream"):
+        mode = "off"
     comp_id = completion_id or f"chatcmpl-{uuid.uuid4().hex[:12]}"
     first_chunk = True
     assistant_buffer = []
     terminal_sent = False
+    reasoning_chars = 0
+    reasoning_hash = hashlib.sha256() if mode == "trace" else None
+    _exclude_reasoning = {"choices": {"__all__": {"delta": {"reasoning_content"}}}}
 
     try:
         async for result in results:
@@ -74,9 +88,30 @@ async def stream_inference_results(
                         )
                     ],
                 )
-                yield f"data: {error_chunk.model_dump_json()}\n\n"
+                yield f"data: {error_chunk.model_dump_json(exclude=_exclude_reasoning)}\n\n"
                 terminal_sent = True
                 break
+
+            r_text = getattr(result, "reasoning_text", "") or ""
+            if r_text:
+                reasoning_chars += len(r_text)
+                if mode == "trace" and reasoning_hash is not None:
+                    reasoning_hash.update(r_text.encode("utf-8"))
+                elif mode == "stream":
+                    r_chunk = ChatCompletionChunk(
+                        id=comp_id,
+                        model=model_id,
+                        choices=[
+                            StreamChoice(
+                                delta=DeltaContent(
+                                    role="assistant" if first_chunk else None,
+                                    reasoning_content=r_text,
+                                ),
+                            )
+                        ],
+                    )
+                    yield f"data: {r_chunk.model_dump_json(exclude={'choices': {'__all__': {'delta': {'content'}}}})}\n\n"
+                    first_chunk = False
 
             if result.text:
                 assistant_buffer.append(result.text)
@@ -92,7 +127,7 @@ async def stream_inference_results(
                         )
                     ],
                 )
-                yield f"data: {chunk.model_dump_json()}\n\n"
+                yield f"data: {chunk.model_dump_json(exclude=_exclude_reasoning)}\n\n"
                 first_chunk = False
 
             if result.finish_reason == "stop":
@@ -107,7 +142,7 @@ async def stream_inference_results(
                         )
                     ],
                 )
-                yield f"data: {final_chunk.model_dump_json()}\n\n"
+                yield f"data: {final_chunk.model_dump_json(exclude=_exclude_reasoning)}\n\n"
                 terminal_sent = True
                 break
 
@@ -142,6 +177,12 @@ async def stream_inference_results(
             )
             yield f"data: {guard_chunk.model_dump_json()}\n\n"
             terminal_sent = True
+
+        if mode == "trace" and reasoning_chars > 0 and reasoning_hash is not None:
+            logger.info(
+                f"[REASONING-TRACE] model={model_id} chars={reasoning_chars} "
+                f"sha256={reasoning_hash.hexdigest()[:16]}"
+            )
 
         # Persist assistant response and autotitle if database connection is available
         if session_id and db and assistant_buffer:

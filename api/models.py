@@ -145,6 +145,7 @@ class DeltaContent(BaseModel):
     """Delta content for streaming responses."""
     role: Optional[str] = None
     content: Optional[str] = None
+    reasoning_content: Optional[str] = None
 
 
 class StreamChoice(BaseModel):

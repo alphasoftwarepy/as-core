@@ -45,54 +45,86 @@ logger = logging.getLogger("as-code.providers.litert_embedded")
 class LiteRTEmbeddedProvider(InferenceProvider):
     """Inference provider using the native embedded litert_lm.Engine."""
 
-    def __init__(self, models_dir: str = "models", apply_sampling: bool = False) -> None:
+    def __init__(
+        self,
+        models_dir: str = "models",
+        apply_sampling: bool = False,
+        reasoning_config: Optional[dict[str, dict]] = None,
+    ) -> None:
         super().__init__()
         self._models_dir = models_dir
         self._apply_sampling = bool(apply_sampling)
+        self._reasoning_config: dict[str, dict] = reasoning_config or {}
         self._engine: Optional[litert_lm.Engine] = None
         self._loaded_model_id: Optional[str] = None
         self._lock = threading.Lock()
         self._available = False
         self._active_conversations: dict[str, object] = {}
 
-    def _build_conversation_kwargs(self, history: list[dict], request: InferenceRequest) -> dict:
-        """Build create_conversation kwargs; identical to legacy when apply_sampling is False."""
-        kwargs: dict = {"messages": history}
-        if not self._apply_sampling:
-            return kwargs
-
-        sampler_cfg = None
-        if litert_lm is not None and hasattr(litert_lm, "SamplerConfig"):
-            s_args = {}
-            if request.temperature is not None:
-                s_args["temperature"] = request.temperature
-            if request.top_k is not None:
-                s_args["top_k"] = request.top_k
-            if request.top_p is not None:
-                s_args["top_p"] = request.top_p
-            if s_args:
-                try:
-                    sampler_cfg = litert_lm.SamplerConfig(**s_args)
-                except (ValueError, TypeError) as e:
-                    logger.warning(f"[PARAM-APPLY] provider=litert applied=false reason={e!r}")
-                    sampler_cfg = None
-        else:
-            logger.warning("[PARAM-APPLY] provider=litert applied=false reason='SamplerConfig unavailable'")
-
-        if sampler_cfg is not None:
-            kwargs["sampler_config"] = sampler_cfg
-
-        max_out = None
-        if isinstance(request.max_tokens, int) and not isinstance(request.max_tokens, bool) and request.max_tokens > 0:
-            kwargs["max_output_tokens"] = request.max_tokens
-            max_out = request.max_tokens
-
-        if sampler_cfg is not None or max_out is not None:
-            logger.info(
-                f"[PARAM-APPLY] provider=litert applied={sampler_cfg is not None} "
-                f"temperature={request.temperature} top_k={request.top_k} "
-                f"top_p={request.top_p} max_output_tokens={max_out}"
+    def _apply_thinking_config(self, kwargs: dict, model_id: str) -> None:
+        """Attach ThinkingConfig + KV-cache channel filtering when enabled for model_id."""
+        m_cfg = self._reasoning_config.get(model_id) or {}
+        thinking_mode = str(m_cfg.get("thinking", "off")).strip().lower()
+        if thinking_mode != "on":
+            return
+        if litert_lm is None or not hasattr(litert_lm, "ThinkingConfig"):
+            logger.warning(f"[REASONING-CFG] model={model_id} ThinkingConfig unavailable in litert_lm")
+            return
+        raw_budget = m_cfg.get("thinking_token_budget")
+        budget = -1
+        if isinstance(raw_budget, int) and not isinstance(raw_budget, bool) and raw_budget > 0:
+            budget = raw_budget
+        try:
+            kwargs["thinking_config"] = litert_lm.ThinkingConfig(
+                enable_thinking=True,
+                thinking_token_budget=budget,
             )
+            kwargs["filter_channel_content_from_kv_cache"] = True
+            logger.info(
+                f"[REASONING-CFG] provider=litert model={model_id} "
+                f"thinking=on budget={budget} filter_kv_cache=True"
+            )
+        except (ValueError, TypeError) as e:
+            logger.warning(f"[REASONING-CFG] provider=litert model={model_id} applied=false reason={e!r}")
+
+    def _build_conversation_kwargs(self, history: list[dict], request: InferenceRequest) -> dict:
+        """Build create_conversation kwargs; identical to legacy when flags are off."""
+        kwargs: dict = {"messages": history}
+        if self._apply_sampling:
+            sampler_cfg = None
+            if litert_lm is not None and hasattr(litert_lm, "SamplerConfig"):
+                s_args = {}
+                if request.temperature is not None:
+                    s_args["temperature"] = request.temperature
+                if request.top_k is not None:
+                    s_args["top_k"] = request.top_k
+                if request.top_p is not None:
+                    s_args["top_p"] = request.top_p
+                if s_args:
+                    try:
+                        sampler_cfg = litert_lm.SamplerConfig(**s_args)
+                    except (ValueError, TypeError) as e:
+                        logger.warning(f"[PARAM-APPLY] provider=litert applied=false reason={e!r}")
+                        sampler_cfg = None
+            else:
+                logger.warning("[PARAM-APPLY] provider=litert applied=false reason='SamplerConfig unavailable'")
+
+            if sampler_cfg is not None:
+                kwargs["sampler_config"] = sampler_cfg
+
+            max_out = None
+            if isinstance(request.max_tokens, int) and not isinstance(request.max_tokens, bool) and request.max_tokens > 0:
+                kwargs["max_output_tokens"] = request.max_tokens
+                max_out = request.max_tokens
+
+            if sampler_cfg is not None or max_out is not None:
+                logger.info(
+                    f"[PARAM-APPLY] provider=litert applied={sampler_cfg is not None} "
+                    f"temperature={request.temperature} top_k={request.top_k} "
+                    f"top_p={request.top_p} max_output_tokens={max_out}"
+                )
+
+        self._apply_thinking_config(kwargs, request.model_id)
         return kwargs
 
     def capabilities(self) -> ProviderCapabilities:
@@ -254,6 +286,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
         resp = await asyncio.to_thread(_run)
 
         text = self._extract_text(resp)
+        reasoning_text = self._extract_reasoning(resp)
         tokens_gen = resp.get("tokens_generated", 0) if isinstance(resp, dict) else 0
         prompt_tokens = resp.get("prompt_tokens", 0) if isinstance(resp, dict) else 0
         latency = (time.time() - t0) * 1000
@@ -273,6 +306,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
             tokens_per_sec=(tokens_gen / (latency / 1000.0)) if latency > 0 and tokens_gen > 0 else 0.0,
             model_id=request.model_id,
             provider_type=ProviderType.LITERT_NATIVE.value,
+            reasoning_text=reasoning_text,
         )
 
     async def generate_stream(
@@ -337,6 +371,17 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                 break
 
             text_chunk = self._extract_text(item)
+            reasoning_chunk = self._extract_reasoning(item)
+            if reasoning_chunk and not text_chunk:
+                yield InferenceResult(
+                    text="",
+                    finish_reason=None,
+                    tokens_generated=tokens_generated,
+                    model_id=request.model_id,
+                    provider_type=ProviderType.LITERT_NATIVE.value,
+                    reasoning_text=reasoning_chunk,
+                )
+                continue
             if text_chunk:
                 tokens_generated += 1
                 yield InferenceResult(
@@ -345,6 +390,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                     tokens_generated=tokens_generated,
                     model_id=request.model_id,
                     provider_type=ProviderType.LITERT_NATIVE.value,
+                    reasoning_text=reasoning_chunk,
                 )
 
                 if request.max_tokens and tokens_generated >= request.max_tokens:
@@ -387,6 +433,21 @@ class LiteRTEmbeddedProvider(InferenceProvider):
         }
 
     # ── Helpers ────────────────────────────────────────────────
+
+    def _extract_reasoning(self, val) -> str:
+        """Extract separate thought channel content (never mixed into final text)."""
+        if not val:
+            return ""
+        channels = None
+        if hasattr(val, "channels") and isinstance(val.channels, dict):
+            channels = val.channels
+        elif isinstance(val, dict) and isinstance(val.get("channels"), dict):
+            channels = val.get("channels")
+        if channels:
+            thought = channels.get("thought")
+            if isinstance(thought, str) and thought:
+                return thought
+        return ""
 
     def _extract_text(self, val) -> str:
         if not val:
