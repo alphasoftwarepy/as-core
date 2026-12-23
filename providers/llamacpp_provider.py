@@ -9,6 +9,7 @@ cumpliendo estrictamente el contrato abstracto `InferenceProvider`.
 from __future__ import annotations
 
 import asyncio
+import ctypes
 import json
 import logging
 import os
@@ -30,6 +31,32 @@ from providers.base import (
 )
 
 logger = logging.getLogger("as-code.providers.llamacpp")
+
+
+def _get_available_ram_mb() -> Optional[int]:
+    """Devuelve la RAM física disponible en MiB (Windows via GlobalMemoryStatusEx)."""
+    if os.name != "nt":
+        return None
+    try:
+        class _MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+        stat = _MEMORYSTATUSEX()
+        stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+            return int(stat.ullAvailPhys // (1024 * 1024))
+    except Exception:
+        return None
+    return None
 
 
 def _is_port_in_use(host: str, port: int) -> bool:
@@ -185,6 +212,17 @@ class LlamaCppProvider(InferenceProvider):
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Archivo de modelo GGUF no encontrado: {model_path}")
 
+        model_cfg = self._per_model_config.get(model_id, {})
+        min_free_ram_mb = model_cfg.get("min_free_ram_mb")
+        if min_free_ram_mb is not None:
+            avail_ram_mb = _get_available_ram_mb()
+            if avail_ram_mb is not None and avail_ram_mb < int(min_free_ram_mb):
+                raise RuntimeError(
+                    f"RAM insuficiente para cargar '{model_id}': "
+                    f"{avail_ram_mb} MiB libres, se requieren al menos {int(min_free_ram_mb)} MiB. "
+                    "Cierra aplicaciones manualmente o libera memoria antes de reintentar."
+                )
+
         # Comprobar colisión de puertos y asignar puerto libre si es necesario
         self._port = _find_available_port(self._host, self._port)
 
@@ -327,11 +365,22 @@ class LlamaCppProvider(InferenceProvider):
         }
         if request.stop_sequences:
             payload["stop"] = request.stop_sequences
+        model_cfg = (
+            self._per_model_config.get(self._active_model_id or "")
+            or self._per_model_config.get(request.model_id)
+            or {}
+        )
+        enable_thinking = model_cfg.get("enable_thinking")
+        if enable_thinking is not None:
+            payload["chat_template_kwargs"] = {"enable_thinking": bool(enable_thinking)}
         sent_top_k = False
         if self._send_top_k and isinstance(request.top_k, int) and not isinstance(request.top_k, bool) and request.top_k > 0:
             payload["top_k"] = request.top_k
             sent_top_k = True
-        logger.info(f"[PARAM-APPLY] provider=llamacpp top_k={request.top_k} sent={sent_top_k}")
+        logger.info(
+            f"[PARAM-APPLY] provider=llamacpp top_k={request.top_k} sent={sent_top_k} "
+            f"enable_thinking={enable_thinking}"
+        )
         return payload
 
     async def generate(self, request: InferenceRequest) -> InferenceResult:

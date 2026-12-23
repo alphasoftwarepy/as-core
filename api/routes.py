@@ -739,6 +739,7 @@ async def list_models(request: Request):
             provider=cfg.get("provider"),
             context_size=cfg.get("context_size"),
             supports_thinking=supports_thinking,
+            experimental=bool(cfg.get("experimental") or cfg.get("type") == "moe_experimental"),
             declared_capabilities=caps,
             measured_metrics=measured,
         )

@@ -113,6 +113,8 @@ async def lifespan(app: FastAPI):
         "mmproj_enabled",
         "mmproj_path",
         "mmproj_offload",
+        "enable_thinking",
+        "min_free_ram_mb",
     )
     for role_name, m_cfg in settings.models.items():
         if m_cfg.get("provider") == "llamacpp":

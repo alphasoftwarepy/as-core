@@ -108,7 +108,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const opt = document.createElement('option');
                     opt.value = m.id;
                     const ctx = m.context_size ? ` · ${m.context_size} ctx` : '';
-                    const prov = m.provider ? ` (${m.provider}${ctx})` : '';
+                    const exp = m.experimental ? ' · experimental' : '';
+                    const prov = m.provider ? ` (${m.provider}${ctx}${exp})` : (exp ? ` (experimental)` : '');
                     opt.textContent = `${m.id}${prov}`;
                     sel.appendChild(opt);
                 });

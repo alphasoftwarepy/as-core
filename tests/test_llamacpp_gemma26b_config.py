@@ -93,7 +93,62 @@ def test_config_yaml_registers_gemma26b_experimentally():
     assert m["fit_target"] == 512
     assert m["context_size"] == 1024
     assert m["mmproj_enabled"] is False
+    assert m["enable_thinking"] is False
+    assert m["min_free_ram_mb"] == 6144
+    assert m["experimental"] is True
     # Existing defaults untouched
     assert cfg["providers"]["active"] == "litert_embedded"
     assert cfg["providers"]["llamacpp"]["send_top_k"] is False
     assert cfg["providers"]["litert_embedded"]["apply_sampling"] is False
+
+
+def test_enable_thinking_per_model_payload():
+    from providers.base import InferenceRequest
+
+    provider = LlamaCppProvider(
+        server_bin_path="llama-server.exe",
+        per_model_config={
+            "gemma-4-26b-a4b": {"enable_thinking": False},
+            "olmoe": {"n_gpu_layers": 99},
+        },
+    )
+    req_26b = InferenceRequest(model_id="gemma-4-26b-a4b", prompt="Hola", max_tokens=32)
+    payload_26b = provider._build_openai_payload(req_26b, stream=False)
+    assert payload_26b["chat_template_kwargs"] == {"enable_thinking": False}
+
+    req_olmoe = InferenceRequest(model_id="olmoe", prompt="Hola", max_tokens=32)
+    payload_olmoe = provider._build_openai_payload(req_olmoe, stream=False)
+    assert "chat_template_kwargs" not in payload_olmoe
+
+
+def test_min_free_ram_guard_blocks_load(tmp_path, monkeypatch):
+    import asyncio
+    import pytest
+    import providers.llamacpp_provider as mod
+
+    model_file = tmp_path / "dummy.gguf"
+    model_file.write_bytes(b"GGUF")
+    monkeypatch.setattr(mod, "_get_available_ram_mb", lambda: 2048)
+
+    provider = LlamaCppProvider(
+        server_bin_path="llama-server.exe",
+        per_model_config={"gemma-4-26b-a4b": {"min_free_ram_mb": 6144}},
+    )
+    with pytest.raises(RuntimeError, match="RAM insuficiente"):
+        asyncio.run(provider.load_model("gemma-4-26b-a4b", str(model_file)))
+
+
+def test_models_endpoint_marks_gemma26b_experimental():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from api.routes import router
+
+    app = FastAPI()
+    app.include_router(router)
+    client = TestClient(app)
+    res = client.get("/v1/models")
+    assert res.status_code == 200
+    by_id = {m["id"]: m for m in res.json()["data"]}
+    assert by_id["gemma-4-26b-a4b"]["experimental"] is True
+    assert by_id["chat"]["experimental"] is False
+    assert by_id["olmoe"]["experimental"] is False

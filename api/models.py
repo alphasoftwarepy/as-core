@@ -181,6 +181,7 @@ class ModelInfo(BaseModel):
     provider: Optional[str] = None
     context_size: Optional[int] = None
     supports_thinking: bool = False
+    experimental: bool = False
     declared_capabilities: list[str] = Field(default_factory=list)
     measured_metrics: Optional[dict[str, Any]] = None
 

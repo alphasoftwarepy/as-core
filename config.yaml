@@ -131,17 +131,20 @@ models:
     id: "gemma-4-26b-a4b"
     file: "models/moe_poc/gemma-4-26b-a4b-q4_0/gemma-4-26B_q4_0-it.gguf"
     type: "moe_experimental"
+    experimental: true
     provider: "llamacpp"
     validation_status: "validated"
     notes: "Experimental B2 config measured on RTX 2060 6GB (2156 MiB VRAM, 11-15 tok/s)"
     params_billions: 26.0
     estimated_vram_mb: 2200
+    min_free_ram_mb: 6144
     quantization: "q4_0"
     n_gpu_layers: 99
     context_size: 1024
     cpu_moe: true
     fit: "on"
     fit_target: 512
+    enable_thinking: false
     mmproj_enabled: false
     mmproj_path: "models/moe_poc/gemma-4-26b-a4b-q4_0/gemma-4-26B-it-mmproj.gguf"
     mmproj_offload: false
