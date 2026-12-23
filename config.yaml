@@ -146,11 +146,11 @@ providers:
   litert_embedded:
     apply_sampling: false
 
-reasoning_visibility: "off"
-
   litert_compiled:
     # Stub — requires ai-edge-litert + DirectXShaderCompiler
     enabled: false
+
+reasoning_visibility: "off"
 
 # Hardware-adaptive profiles (VRAM classes; single-model residency enforced)
 hardware_profiles:

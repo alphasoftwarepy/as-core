@@ -43,18 +43,18 @@ REASONING_PROMPTS: Dict[str, str] = {
     "ES": (
         "Antes de responder:\n"
         "1. Lee todos los datos, cifras y restricciones del enunciado antes de afirmar que falta información.\n"
-        "2. Realiza los cálculos en pasos breves, comprueba el resultado y conserva las unidades.\n"
+        "2. Realiza los cálculos y deducciones en pasos breves, comprueba el resultado y conserva las unidades.\n"
         "3. Identifica contradicciones y datos realmente faltantes sin inventar cifras ni normas.\n"
         "4. Respeta los formatos, límites y cantidades solicitados.\n"
-        "5. Da primero la conclusión y después la justificación mínima; responde directamente las preguntas simples."
+        "5. Evita respuestas precipitadas: verifica primero tu resultado y presenta luego una respuesta final concisa; en preguntas simples responde directamente."
     ),
     "EN": (
         "Before answering:\n"
         "1. Read all data, figures, and constraints in the prompt before claiming information is missing.\n"
-        "2. Perform calculations in brief steps, verify the result, and preserve units.\n"
+        "2. Work out calculations and deductions in brief steps, verify the result, and preserve units.\n"
         "3. Identify contradictions and genuinely missing data without inventing figures or rules.\n"
         "4. Follow requested formats, limits, and counts strictly.\n"
-        "5. Give the conclusion first followed by minimal justification; answer simple questions directly."
+        "5. Avoid rushed answers: verify your result first, then present a concise final answer; answer simple questions directly."
     ),
 }
 
