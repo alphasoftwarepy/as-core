@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
         quickModelSelect: document.getElementById('quickModelSelect'),
         profileSelect: document.getElementById('profileSelect'),
         quickProfileSelect: document.getElementById('quickProfileSelect'),
+        effortSelect: document.getElementById('effortSelect'),
         presetSelect: document.getElementById('presetSelect'),
         temperatureSlider: document.getElementById('temperatureSlider'),
         tempValue: document.getElementById('tempValue'),
@@ -91,6 +92,33 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.telemetryBar.classList.toggle('hidden');
         elements.toggleTelemetry.classList.toggle('active');
     });
+
+    async function loadDynamicModelCatalog() {
+        try {
+            const res = await fetch('/v1/models');
+            if (!res.ok) return;
+            const json = await res.json();
+            const list = Array.isArray(json.data) ? json.data : [];
+            if (!list.length) return;
+            [elements.modelSelect, elements.quickModelSelect].forEach((sel) => {
+                if (!sel) return;
+                const prev = sel.value;
+                sel.innerHTML = '';
+                list.forEach((m) => {
+                    const opt = document.createElement('option');
+                    opt.value = m.id;
+                    const ctx = m.context_size ? ` · ${m.context_size} ctx` : '';
+                    const prov = m.provider ? ` (${m.provider}${ctx})` : '';
+                    opt.textContent = `${m.id}${prov}`;
+                    sel.appendChild(opt);
+                });
+                if (list.some((m) => m.id === prev)) sel.value = prev;
+            });
+        } catch (err) {
+            console.warn('Dynamic model catalog unavailable, keeping fallback options:', err);
+        }
+    }
+    loadDynamicModelCatalog();
 
     // Settings
     elements.temperatureSlider.addEventListener('input', (e) => {
@@ -347,6 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const requestBody = {
             model: currentModel,
             profile: currentProfile,
+            reasoning_effort: elements.effortSelect?.value || 'NORMAL',
             messages: state.chatHistory,
             temperature: parseFloat(elements.temperatureSlider.value),
             max_tokens: parseInt(elements.maxTokensInput.value, 10),
@@ -359,7 +388,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         if (elements.presetSelect?.value && elements.presetSelect.value !== 'FROM_PROFILE') {
             headers['X-Runtime-Preset'] = elements.presetSelect.value;
-            requestBody.preset = elements.presetSelect.value;
         }
         // Read active skill from SkillsUI (authoritative state);
         // falls back to hidden #skillSelect for compatibility.

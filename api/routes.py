@@ -716,21 +716,34 @@ async def chat_completions(
 async def list_models(request: Request):
     """List available models."""
     engine = getattr(request.app.state, "engine", None)
+    settings = getattr(request.app.state, "settings", None) or get_settings()
+    models_cfg = getattr(settings, "models", {}) or {}
     if engine:
         models = engine.get_registered_models()
     else:
-        settings = getattr(request.app.state, "settings", None) or get_settings()
-        models = [{"id": k, "owned_by": "as-code"} for k in getattr(settings, "models", {}).keys()]
+        models = [{"id": k, "owned_by": "as-code"} for k in models_cfg.keys()]
 
-    return ModelListResponse(
-        data=[
-            ModelInfo(
-                id=m["id"],
-                owned_by=m.get("owned_by", "as-code"),
-            )
-            for m in models
-        ]
-    )
+    def _model_info(m: dict) -> ModelInfo:
+        mid = m["id"]
+        cfg = models_cfg.get(mid, {}) if isinstance(models_cfg, dict) else {}
+        caps = list(cfg.get("capabilities") or [])
+        reas_cfg = cfg.get("reasoning") if isinstance(cfg.get("reasoning"), dict) else {}
+        supports_thinking = bool(
+            reas_cfg.get("supports_thinking")
+            or cfg.get("provider") == "litert_embedded"
+        )
+        measured = cfg.get("measured") if isinstance(cfg.get("measured"), dict) else None
+        return ModelInfo(
+            id=mid,
+            owned_by=m.get("owned_by", "as-code"),
+            provider=cfg.get("provider"),
+            context_size=cfg.get("context_size"),
+            supports_thinking=supports_thinking,
+            declared_capabilities=caps,
+            measured_metrics=measured,
+        )
+
+    return ModelListResponse(data=[_model_info(m) for m in models])
 
 
 # ── GET /v1/status ─────────────────────────────────────────────

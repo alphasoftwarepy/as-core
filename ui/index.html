@@ -234,6 +234,15 @@
                     <option value="CREATIVE">CREATIVE — Creativo</option>
                 </select>
             </div>
+
+            <!-- Reasoning Effort Selector (Fase C) -->
+            <div class="setting-group flex-1 min-w-[160px]">
+                <label class="setting-label" for="effortSelect">Reasoning Effort</label>
+                <select id="effortSelect" class="setting-select w-full">
+                    <option value="NORMAL">NORMAL</option>
+                    <option value="HIGH">HIGH</option>
+                </select>
+            </div>
         </div>
 
         <!-- Collapsible Advanced Settings -->
@@ -268,7 +277,7 @@
                     <label class="setting-label" for="maxTokensInput">
                         Max Tokens
                     </label>
-                    <input type="number" id="maxTokensInput" value="5120" min="64" max="8192" step="64"
+                    <input type="number" id="maxTokensInput" value="1024" min="64" max="8192" step="64"
                         class="setting-input">
                 </div>
             </div>
