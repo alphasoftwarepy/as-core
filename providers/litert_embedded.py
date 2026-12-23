@@ -45,14 +45,55 @@ logger = logging.getLogger("as-code.providers.litert_embedded")
 class LiteRTEmbeddedProvider(InferenceProvider):
     """Inference provider using the native embedded litert_lm.Engine."""
 
-    def __init__(self, models_dir: str = "models") -> None:
+    def __init__(self, models_dir: str = "models", apply_sampling: bool = False) -> None:
         super().__init__()
         self._models_dir = models_dir
+        self._apply_sampling = bool(apply_sampling)
         self._engine: Optional[litert_lm.Engine] = None
         self._loaded_model_id: Optional[str] = None
         self._lock = threading.Lock()
         self._available = False
         self._active_conversations: dict[str, object] = {}
+
+    def _build_conversation_kwargs(self, history: list[dict], request: InferenceRequest) -> dict:
+        """Build create_conversation kwargs; identical to legacy when apply_sampling is False."""
+        kwargs: dict = {"messages": history}
+        if not self._apply_sampling:
+            return kwargs
+
+        sampler_cfg = None
+        if litert_lm is not None and hasattr(litert_lm, "SamplerConfig"):
+            s_args = {}
+            if request.temperature is not None:
+                s_args["temperature"] = request.temperature
+            if request.top_k is not None:
+                s_args["top_k"] = request.top_k
+            if request.top_p is not None:
+                s_args["top_p"] = request.top_p
+            if s_args:
+                try:
+                    sampler_cfg = litert_lm.SamplerConfig(**s_args)
+                except (ValueError, TypeError) as e:
+                    logger.warning(f"[PARAM-APPLY] provider=litert applied=false reason={e!r}")
+                    sampler_cfg = None
+        else:
+            logger.warning("[PARAM-APPLY] provider=litert applied=false reason='SamplerConfig unavailable'")
+
+        if sampler_cfg is not None:
+            kwargs["sampler_config"] = sampler_cfg
+
+        max_out = None
+        if isinstance(request.max_tokens, int) and not isinstance(request.max_tokens, bool) and request.max_tokens > 0:
+            kwargs["max_output_tokens"] = request.max_tokens
+            max_out = request.max_tokens
+
+        if sampler_cfg is not None or max_out is not None:
+            logger.info(
+                f"[PARAM-APPLY] provider=litert applied={sampler_cfg is not None} "
+                f"temperature={request.temperature} top_k={request.top_k} "
+                f"top_p={request.top_p} max_output_tokens={max_out}"
+            )
+        return kwargs
 
     def capabilities(self) -> ProviderCapabilities:
         return ProviderCapabilities(
@@ -202,7 +243,8 @@ class LiteRTEmbeddedProvider(InferenceProvider):
             with self._lock:
                 if self._engine is None:
                     raise RuntimeError("Model was unloaded while waiting for lock.")
-                with self._engine.create_conversation(messages=history) as conv:
+                conv_kwargs = self._build_conversation_kwargs(history, request)
+                with self._engine.create_conversation(**conv_kwargs) as conv:
                     self._active_conversations[request.request_id] = conv
                     try:
                         return conv.send_message(query)
@@ -261,7 +303,8 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                 with self._lock:
                     if self._engine is None:
                         raise RuntimeError("Model was unloaded while waiting for lock.")
-                    with self._engine.create_conversation(messages=history) as conv:
+                    conv_kwargs = self._build_conversation_kwargs(history, request)
+                    with self._engine.create_conversation(**conv_kwargs) as conv:
                         self._active_conversations[request.request_id] = conv
                         try:
                             for chunk in conv.send_message_stream(query):

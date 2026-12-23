@@ -88,8 +88,10 @@ async def lifespan(app: FastAPI):
     )
     registry.register("litert_compiled", compiled_provider)
 
+    litert_embedded_cfg = settings._config.get("providers", {}).get("litert_embedded", {})
     embedded_provider = LiteRTEmbeddedProvider(
         models_dir=settings.models_dir,
+        apply_sampling=bool(litert_embedded_cfg.get("apply_sampling", False)),
     )
     registry.register("litert_embedded", embedded_provider)
 

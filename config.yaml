@@ -137,6 +137,9 @@ providers:
     backend: "gpu"
     enable_speculative_decoding: true
 
+  litert_embedded:
+    apply_sampling: false
+
   litert_compiled:
     # Stub — requires ai-edge-litert + DirectXShaderCompiler
     enabled: false
