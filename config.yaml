@@ -127,6 +127,34 @@ models:
       - coding
       - completion
 
+  gemma-4-26b-a4b:
+    id: "gemma-4-26b-a4b"
+    file: "models/moe_poc/gemma-4-26b-a4b-q4_0/gemma-4-26B_q4_0-it.gguf"
+    type: "moe_experimental"
+    provider: "llamacpp"
+    validation_status: "validated"
+    notes: "Experimental B2 config measured on RTX 2060 6GB (2156 MiB VRAM, 11-15 tok/s)"
+    params_billions: 26.0
+    estimated_vram_mb: 2200
+    quantization: "q4_0"
+    n_gpu_layers: 99
+    context_size: 1024
+    cpu_moe: true
+    fit: "on"
+    fit_target: 512
+    mmproj_enabled: false
+    mmproj_path: "models/moe_poc/gemma-4-26b-a4b-q4_0/gemma-4-26B-it-mmproj.gguf"
+    mmproj_offload: false
+    reasoning:
+      thinking: "off"
+      thinking_token_budget: null
+    capabilities:
+      - conversation
+      - reasoning
+      - analysis
+      - multimodal_experimental
+    source: "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf"
+
 # Provider configuration
 providers:
   active: "litert_embedded"

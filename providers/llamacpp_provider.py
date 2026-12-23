@@ -138,6 +138,40 @@ class LlamaCppProvider(InferenceProvider):
 
     # ── Gestión de Modelos ──────────────────────────────────────
 
+    def _build_load_cmd(self, model_id: str, model_path: str) -> List[str]:
+        """Construye la línea de comandos de llama-server.exe respetando overrides opcionales por modelo."""
+        model_cfg = self._per_model_config.get(model_id, {})
+        eff_ngl = model_cfg.get("n_gpu_layers", self._n_gpu_layers)
+        eff_ctx = model_cfg.get("context_size", self._context_size)
+
+        cmd = [
+            self._server_bin_path,
+            "-m", model_path,
+            "-ngl", str(eff_ngl),
+            "-c", str(eff_ctx),
+            "--host", self._host,
+            "--port", str(self._port),
+        ]
+
+        if model_cfg.get("cpu_moe"):
+            cmd.append("--cpu-moe")
+        if model_cfg.get("n_cpu_moe") is not None:
+            cmd.extend(["--n-cpu-moe", str(model_cfg["n_cpu_moe"])])
+        if model_cfg.get("fit") in ("on", "off"):
+            cmd.extend(["--fit", str(model_cfg["fit"])])
+        if model_cfg.get("fit_target") is not None:
+            cmd.extend(["--fit-target", str(model_cfg["fit_target"])])
+
+        if model_cfg.get("mmproj_enabled") and model_cfg.get("mmproj_path"):
+            mmproj_path = str(model_cfg["mmproj_path"])
+            if not os.path.exists(mmproj_path):
+                raise FileNotFoundError(f"Archivo mmproj no encontrado: {mmproj_path}")
+            cmd.extend(["--mmproj", mmproj_path])
+            if not model_cfg.get("mmproj_offload", False):
+                cmd.append("--no-mmproj-offload")
+
+        return cmd
+
     async def load_model(self, model_id: str, model_path: str) -> None:
         """Inicia llama-server.exe con el modelo GGUF y espera su disponibilidad."""
         if self._active_model_id == model_id and await self.health_check():
@@ -154,18 +188,7 @@ class LlamaCppProvider(InferenceProvider):
         # Comprobar colisión de puertos y asignar puerto libre si es necesario
         self._port = _find_available_port(self._host, self._port)
 
-        model_cfg = self._per_model_config.get(model_id, {})
-        eff_ngl = model_cfg.get("n_gpu_layers", self._n_gpu_layers)
-        eff_ctx = model_cfg.get("context_size", self._context_size)
-
-        cmd = [
-            self._server_bin_path,
-            "-m", model_path,
-            "-ngl", str(eff_ngl),
-            "-c", str(eff_ctx),
-            "--host", self._host,
-            "--port", str(self._port),
-        ]
+        cmd = self._build_load_cmd(model_id, model_path)
 
         logger.info(f"[LlamaCppProvider] Lanzando daemon: {' '.join(cmd)}")
 

@@ -103,13 +103,20 @@ async def lifespan(app: FastAPI):
 
     llamacpp_cfg = settings._config.get("providers", {}).get("llamacpp", {})
     per_model_cfg = {}
+    _llamacpp_keys = (
+        "n_gpu_layers",
+        "context_size",
+        "cpu_moe",
+        "n_cpu_moe",
+        "fit",
+        "fit_target",
+        "mmproj_enabled",
+        "mmproj_path",
+        "mmproj_offload",
+    )
     for role_name, m_cfg in settings.models.items():
         if m_cfg.get("provider") == "llamacpp":
-            entry = {}
-            if "n_gpu_layers" in m_cfg:
-                entry["n_gpu_layers"] = m_cfg["n_gpu_layers"]
-            if "context_size" in m_cfg:
-                entry["context_size"] = m_cfg["context_size"]
+            entry = {k: m_cfg[k] for k in _llamacpp_keys if k in m_cfg}
             if entry:
                 per_model_cfg[role_name] = entry
     llamacpp_provider = LlamaCppProvider(

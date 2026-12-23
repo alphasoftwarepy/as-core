@@ -240,6 +240,37 @@ body {
     color: #e1e5eb;
 }
 
+/* Native dark-theme selects across both UIX zones (header quick selectors, sidebar, modals) */
+select,
+#quickModelSelect,
+#quickProfileSelect,
+.memory-select,
+select.modal-input {
+    color-scheme: dark;
+    color: #e1e5eb;
+}
+
+select option,
+select optgroup,
+#quickModelSelect option,
+#quickProfileSelect option,
+.memory-select option,
+select.modal-input option {
+    background-color: #1e2433;
+    color: #e1e5eb;
+}
+
+select option:checked,
+select option:hover {
+    background-color: #2b3a55;
+    color: #ffffff;
+}
+
+select option:disabled {
+    background-color: #141821;
+    color: rgba(225, 229, 235, 0.35);
+}
+
 .setting-slider {
     -webkit-appearance: none;
     appearance: none;
