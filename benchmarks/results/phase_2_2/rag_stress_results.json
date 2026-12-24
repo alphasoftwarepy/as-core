@@ -1,0 +1,2943 @@
+{
+  "document": {
+    "path": "c:\\as-core\\benchmarks\\results\\phase_2_2\\ASCORE_RAG_STRESS_TEST_ES.md",
+    "size_bytes": 29490,
+    "chars": 28648,
+    "sha256": "68ac55920acfa8077e521c22d6c3788d2f7de22456df7dd17e661bed018a1eb9",
+    "chunks": 42,
+    "embedder_model": "BAAI/bge-small-en-v1.5",
+    "ingest_ms": 5267.3
+  },
+  "mode_stats": {
+    "hybrid": {
+      "hits": 88,
+      "total": 100,
+      "rate_pct": 88.0
+    },
+    "semantic": {
+      "hits": 88,
+      "total": 100,
+      "rate_pct": 88.0
+    },
+    "keyword": {
+      "hits": 86,
+      "total": 100,
+      "rate_pct": 86.0
+    }
+  },
+  "absent_false_positives_out_of_10": {
+    "hybrid": 10,
+    "semantic": 10,
+    "keyword": 10
+  },
+  "category_stats": {
+    "literal": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 10,
+      "keyword_hit": 10
+    },
+    "semantic": {
+      "total": 10,
+      "hybrid_hit": 9,
+      "semantic_hit": 10,
+      "keyword_hit": 9
+    },
+    "multietapa": {
+      "total": 10,
+      "hybrid_hit": 9,
+      "semantic_hit": 9,
+      "keyword_hit": 9
+    },
+    "numerica": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 10,
+      "keyword_hit": 10
+    },
+    "comparacion": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 10,
+      "keyword_hit": 10
+    },
+    "contradiccion": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 10,
+      "keyword_hit": 9
+    },
+    "ausente": {
+      "total": 10,
+      "hybrid_hit": 0,
+      "semantic_hit": 0,
+      "keyword_hit": 0
+    },
+    "distractor": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 10,
+      "keyword_hit": 10
+    },
+    "distante": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 10,
+      "keyword_hit": 10
+    },
+    "sintesis": {
+      "total": 10,
+      "hybrid_hit": 10,
+      "semantic_hit": 9,
+      "keyword_hit": 9
+    }
+  },
+  "isolation_tests": {
+    "1_project_retrieves_own": true,
+    "2_other_project_blocked": true,
+    "3_different_session_blocked": true,
+    "4_session_without_project_blocked": true,
+    "5_session_none_blocked": true,
+    "6_shared_project_doc_accessible": true,
+    "7_delete_cleans_links_and_chunks": true
+  },
+  "sqlite_integrity": "ok",
+  "fk_violations": 0,
+  "details": [
+    {
+      "id": "LIT-01",
+      "category": "literal",
+      "query": "¿Cuál es el RUC ficticio de Grupo Andes Sur S.A.?",
+      "expected_sections": [
+        "1. Identificación"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8368,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5368,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "LIT-02",
+      "category": "literal",
+      "query": "¿En qué fecha se fundó Grupo Andes Sur S.A.?",
+      "expected_sections": [
+        "1. Identificación"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8348,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5348,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "LIT-03",
+      "category": "literal",
+      "query": "¿Quién es la Gerente Financiera de la empresa?",
+      "expected_sections": [
+        "1. Identificación"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7571,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4971,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "LIT-04",
+      "category": "literal",
+      "query": "¿Cuál es la dirección de la casa matriz?",
+      "expected_sections": [
+        "1. Identificación"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.6926,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4011,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "LIT-05",
+      "category": "literal",
+      "query": "¿Quién es el responsable de la Sucursal Este (SUC-CDE)?",
+      "expected_sections": [
+        "2. Sucursales"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7829,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5017,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "LIT-06",
+      "category": "literal",
+      "query": "¿Qué número de código tuvo el embarque retrasado de Thermotec Asia Ltd.?",
+      "expected_sections": [
+        "6. Compras",
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8111,
+          "top_section": "6. Compras y proveedores"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5139,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "6. Compras y proveedores"
+        }
+      }
+    },
+    {
+      "id": "LIT-07",
+      "category": "literal",
+      "query": "¿Qué boleta regularizó la diferencia de caja en SUC-CDE?",
+      "expected_sections": [
+        "12. Arqueos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7961,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4961,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "12. Arqueos y conciliaciones"
+        }
+      }
+    },
+    {
+      "id": "LIT-08",
+      "category": "literal",
+      "query": "¿Cuántos días duró el retraso del embarque en el puerto de Santos?",
+      "expected_sections": [
+        "6. Compras",
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7143,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4402,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "6. Compras y proveedores"
+        }
+      }
+    },
+    {
+      "id": "LIT-09",
+      "category": "literal",
+      "query": "¿Qué código tiene el procedimiento de reclamos de garantía?",
+      "expected_sections": [
+        "15. Procedimientos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7362,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4608,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        }
+      }
+    },
+    {
+      "id": "LIT-10",
+      "category": "literal",
+      "query": "¿Cuál es el código interno del documento?",
+      "expected_sections": [
+        "1. Identificación"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.6995,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4606,
+          "top_section": "Anexo Operativo 17 — Control de Calidad y Auditoría Interna (Ref. DEP-03)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "SEM-01",
+      "category": "semantic",
+      "query": "¿Cómo se gestionan las entregas cuando un cliente supera el límite de atraso en sus pagos?",
+      "expected_sections": [
+        "10. Condiciones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7491,
+          "top_section": "8. Clientes estratégicos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4593,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "8. Clientes estratégicos"
+        }
+      }
+    },
+    {
+      "id": "SEM-02",
+      "category": "semantic",
+      "query": "¿Qué requisitos existen para regresar un equipo comprado?",
+      "expected_sections": [
+        "9. Políticas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7525,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4525,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "SEM-03",
+      "category": "semantic",
+      "query": "¿Qué pasa con la caída de conectividad en el Chaco?",
+      "expected_sections": [
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.6724,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4364,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 3,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "SEM-04",
+      "category": "semantic",
+      "query": "¿Qué resguardo financiero respalda a nuestro mayor deudor hipotecario?",
+      "expected_sections": [
+        "10. Condiciones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7475,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4475,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 4,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "SEM-05",
+      "category": "semantic",
+      "query": "¿Qué medidas se toman al recibir envíos nuevos en bodega?",
+      "expected_sections": [
+        "15. Procedimientos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.6852,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4463,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "SEM-06",
+      "category": "semantic",
+      "query": "¿Cuál fue el desempeño financiero general del tercer trimestre?",
+      "expected_sections": [
+        "13. Indicadores"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.76,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4949,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "SEM-07",
+      "category": "semantic",
+      "query": "¿Qué proveedor fabrica los equipos de automatización industrial?",
+      "expected_sections": [
+        "6. Compras"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7276,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4409,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "SEM-08",
+      "category": "semantic",
+      "query": "¿Qué beneficio tienen las empresas que compran grandes volúmenes al año?",
+      "expected_sections": [
+        "10. Condiciones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.72,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4751,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        }
+      }
+    },
+    {
+      "id": "SEM-09",
+      "category": "semantic",
+      "query": "¿Dónde se almacenan las piezas críticas que llegan del exterior?",
+      "expected_sections": [
+        "2. Sucursales"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.6655,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4366,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        }
+      }
+    },
+    {
+      "id": "SEM-10",
+      "category": "semantic",
+      "query": "¿Qué fallas técnicas se detectaron en sensores de temperatura?",
+      "expected_sections": [
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7592,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4784,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "MUL-01",
+      "category": "multietapa",
+      "query": "¿Por qué Metalúrgica Sur S.R.L. (CLI-004) está bloqueada actualmente?",
+      "expected_sections": [
+        "8. Clientes",
+        "10. Condiciones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7253,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4569,
+          "top_section": "8. Clientes estratégicos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        }
+      }
+    },
+    {
+      "id": "MUL-02",
+      "category": "multietapa",
+      "query": "¿Qué SKU fue afectado por el retraso en Santos y cuál es su stock frente al ROP?",
+      "expected_sections": [
+        "5. Inventarios",
+        "6. Compras",
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7421,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.511,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "MUL-03",
+      "category": "multietapa",
+      "query": "¿Quién debe aprobar un descuento del 12% para el producto PRD-101?",
+      "expected_sections": [
+        "4. Precios",
+        "9. Políticas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7874,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4903,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        },
+        "keyword": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "MUL-04",
+      "category": "multietapa",
+      "query": "¿Qué excepción de flete se dio pese a no llegar al mínimo vigente?",
+      "expected_sections": [
+        "9. Políticas",
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7008,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4716,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "MUL-05",
+      "category": "multietapa",
+      "query": "¿Qué proveedor abastece el SKU que está en estado Crítico de inventario?",
+      "expected_sections": [
+        "5. Inventarios",
+        "6. Compras"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7826,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4876,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        }
+      }
+    },
+    {
+      "id": "MUL-06",
+      "category": "multietapa",
+      "query": "¿Cuánto dinero en Gs. representa el saldo USD de Banco Sudameris al tipo de cambio contable?",
+      "expected_sections": [
+        "11. Tesorería"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8128,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5128,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "11. Tesorería y bancos"
+        }
+      }
+    },
+    {
+      "id": "MUL-07",
+      "category": "multietapa",
+      "query": "¿A qué depósito pertenece la inspección semanal con acta ACT-2026-003?",
+      "expected_sections": [
+        "Anexo Técnico"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7816,
+          "top_section": "Anexo Operativo 03 — Control de Calidad y Auditoría Interna (Ref. DEP-01)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4866,
+          "top_section": "Anexo Operativo 03 — Control de Calidad y Auditoría Interna (Ref. DEP-01)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "MUL-08",
+      "category": "multietapa",
+      "query": "¿Por qué PRD-102 activó el SOP-002 en septiembre?",
+      "expected_sections": [
+        "5. Inventarios",
+        "15. Procedimientos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8037,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5037,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "15. Procedimientos operativos estándar (SOP)"
+        }
+      }
+    },
+    {
+      "id": "MUL-09",
+      "category": "multietapa",
+      "query": "¿Qué cliente supera el límite sin garantía pero tiene garantía hipotecaria?",
+      "expected_sections": [
+        "8. Clientes",
+        "10. Condiciones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7487,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4487,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "MUL-10",
+      "category": "multietapa",
+      "query": "¿Quién recibe las observaciones menores de las auditorías semanales de calidad?",
+      "expected_sections": [
+        "1. Identificación",
+        "Anexo Técnico"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7523,
+          "top_section": "Anexo Operativo 07 — Control de Calidad y Auditoría Interna (Ref. DEP-02)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4523,
+          "top_section": "Anexo Operativo 07 — Control de Calidad y Auditoría Interna (Ref. DEP-02)"
+        },
+        "keyword": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Anexo Operativo 01 — Control de Calidad y Auditoría Interna (Ref. DEP-02)"
+        }
+      }
+    },
+    {
+      "id": "NUM-01",
+      "category": "numerica",
+      "query": "¿Cuál fue la facturación total del tercer trimestre Q3 2026?",
+      "expected_sections": [
+        "7. Ventas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8167,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5167,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "NUM-02",
+      "category": "numerica",
+      "query": "¿Cuál es el precio de lista y el margen bruto de PRD-301?",
+      "expected_sections": [
+        "4. Precios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.774,
+          "top_section": "4. Precios y costos (lista vigente Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.474,
+          "top_section": "4. Precios y costos (lista vigente Q3 2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "4. Precios y costos (lista vigente Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "NUM-03",
+      "category": "numerica",
+      "query": "¿Cuántas unidades totales hay de PRD-501 en los tres depósitos?",
+      "expected_sections": [
+        "5. Inventarios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7573,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4684,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "NUM-04",
+      "category": "numerica",
+      "query": "¿Cuál fue la tasa de cobranza y cantidad de pedidos de mayo 2026?",
+      "expected_sections": [
+        "18. Serie histórica"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7691,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4691,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        }
+      }
+    },
+    {
+      "id": "NUM-05",
+      "category": "numerica",
+      "query": "¿Cuál es el EBITDA Q3 2026 en Gs. y en porcentaje?",
+      "expected_sections": [
+        "13. Indicadores"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7947,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5174,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "NUM-06",
+      "category": "numerica",
+      "query": "¿Cuál es el total de liquidez disponible al 30/09/2026?",
+      "expected_sections": [
+        "11. Tesorería"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7903,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4903,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "11. Tesorería y bancos"
+        }
+      }
+    },
+    {
+      "id": "NUM-07",
+      "category": "numerica",
+      "query": "¿Cuánto facturó SUC-CDE en agosto de 2026?",
+      "expected_sections": [
+        "7. Ventas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7962,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5112,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "NUM-08",
+      "category": "numerica",
+      "query": "¿Cuál es la capacidad en palets del depósito DEP-01?",
+      "expected_sections": [
+        "2. Sucursales"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8131,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5131,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "NUM-09",
+      "category": "numerica",
+      "query": "¿Cuántas devoluciones en Gs. hubo en marzo de 2026?",
+      "expected_sections": [
+        "18. Serie histórica"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7586,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4619,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        }
+      }
+    },
+    {
+      "id": "NUM-10",
+      "category": "numerica",
+      "query": "¿Cuál es el DSO y DIO promedio en Q3 2026?",
+      "expected_sections": [
+        "13. Indicadores"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7706,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4706,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "CMP-01",
+      "category": "comparacion",
+      "query": "Compara las ventas totales de SUC-ASU vs SUC-CDE en Q3 2026.",
+      "expected_sections": [
+        "7. Ventas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.822,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5339,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "CMP-02",
+      "category": "comparacion",
+      "query": "Compara el precio de lista y garantía de PRD-101 frente a PRD-103.",
+      "expected_sections": [
+        "3. Catálogo",
+        "4. Precios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7622,
+          "top_section": "4. Precios y costos (lista vigente Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.481,
+          "top_section": "6. Compras y proveedores"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "4. Precios y costos (lista vigente Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "CMP-03",
+      "category": "comparacion",
+      "query": "Compara el stock de PRD-401 vs PRD-402.",
+      "expected_sections": [
+        "5. Inventarios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7913,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4913,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "CMP-04",
+      "category": "comparacion",
+      "query": "Compara el plazo de entrega de Thermotec Asia Ltd. vs HidroMercosur S.A.",
+      "expected_sections": [
+        "6. Compras"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.805,
+          "top_section": "6. Compras y proveedores"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.505,
+          "top_section": "6. Compras y proveedores"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "6. Compras y proveedores"
+        }
+      }
+    },
+    {
+      "id": "CMP-05",
+      "category": "comparacion",
+      "query": "Compara el límite de crédito de CLI-001 vs CLI-004.",
+      "expected_sections": [
+        "8. Clientes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8222,
+          "top_section": "8. Clientes estratégicos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5222,
+          "top_section": "8. Clientes estratégicos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "8. Clientes estratégicos"
+        }
+      }
+    },
+    {
+      "id": "CMP-06",
+      "category": "comparacion",
+      "query": "Compara la tasa de cobranza de marzo 2026 vs septiembre 2026.",
+      "expected_sections": [
+        "18. Serie histórica"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7551,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4593,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "18. Serie histórica mensual 2026 (Enero–Septiembre)"
+        }
+      }
+    },
+    {
+      "id": "CMP-07",
+      "category": "comparacion",
+      "query": "Compara el fondo fijo de SUC-ASU vs SUC-PYC.",
+      "expected_sections": [
+        "12. Arqueos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7771,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4771,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "12. Arqueos y conciliaciones"
+        }
+      }
+    },
+    {
+      "id": "CMP-08",
+      "category": "comparacion",
+      "query": "Compara el saldo de Banco Continental vs Banco Itaú.",
+      "expected_sections": [
+        "11. Tesorería"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7981,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4981,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "11. Tesorería y bancos"
+        }
+      }
+    },
+    {
+      "id": "CMP-09",
+      "category": "comparacion",
+      "query": "Compara el margen bruto de PRD-501 vs PRD-103.",
+      "expected_sections": [
+        "4. Precios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7586,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4647,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "4. Precios y costos (lista vigente Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "CMP-10",
+      "category": "comparacion",
+      "query": "Compara la capacidad de palets de SUC-ENC vs SUC-PYC.",
+      "expected_sections": [
+        "2. Sucursales"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7478,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4478,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "CON-01",
+      "category": "contradiccion",
+      "query": "¿Cuál es el plazo estándar de crédito B2B vigente, 30 o 60 días?",
+      "expected_sections": [
+        "10. Condiciones",
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8727,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5727,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        },
+        "keyword": {
+          "hit_count": 3,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        }
+      }
+    },
+    {
+      "id": "CON-02",
+      "category": "contradiccion",
+      "query": "¿A los cuántos días de mora se bloquea un cliente, 30 o 60?",
+      "expected_sections": [
+        "10. Condiciones",
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7815,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4923,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        }
+      }
+    },
+    {
+      "id": "CON-03",
+      "category": "contradiccion",
+      "query": "¿Cuál es el descuento máximo sin autorización, 6% o 12%?",
+      "expected_sections": [
+        "9. Políticas",
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8065,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5157,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "CON-04",
+      "category": "contradiccion",
+      "query": "¿Desde qué monto aplica flete gratuito, 10 millones o 25 millones?",
+      "expected_sections": [
+        "9. Políticas",
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7878,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4878,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        }
+      }
+    },
+    {
+      "id": "CON-05",
+      "category": "contradiccion",
+      "query": "¿Cuál es el plazo de devolución vigente, 15 o 60 días?",
+      "expected_sections": [
+        "9. Políticas",
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7489,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4489,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        }
+      }
+    },
+    {
+      "id": "CON-06",
+      "category": "contradiccion",
+      "query": "¿Cuál es el recargo mensual por mora vigente, 1,0% o 1,8%?",
+      "expected_sections": [
+        "10. Condiciones",
+        "17. Versiones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7675,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4675,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        }
+      }
+    },
+    {
+      "id": "CON-07",
+      "category": "contradiccion",
+      "query": "¿La política V1.0 de devoluciones con embalaje abierto sigue activa?",
+      "expected_sections": [
+        "9. Políticas",
+        "17. Versiones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7518,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4682,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        }
+      }
+    },
+    {
+      "id": "CON-08",
+      "category": "contradiccion",
+      "query": "¿Se puede otorgar flete gratis en todo el país según la versión actual?",
+      "expected_sections": [
+        "9. Políticas",
+        "17. Versiones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7578,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4612,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        }
+      }
+    },
+    {
+      "id": "CON-09",
+      "category": "contradiccion",
+      "query": "¿Cuándo se derogó la versión V2.0 de crédito?",
+      "expected_sections": [
+        "17. Versiones"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8107,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5107,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        }
+      }
+    },
+    {
+      "id": "CON-10",
+      "category": "contradiccion",
+      "query": "¿Por qué no aplica el plazo de 60 días a un cliente nuevo en septiembre 2026?",
+      "expected_sections": [
+        "10. Condiciones",
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.6974,
+          "top_section": "6. Compras y proveedores"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4418,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "6. Compras y proveedores"
+        }
+      }
+    },
+    {
+      "id": "ABS-01",
+      "category": "ausente",
+      "query": "¿Cuál fue la facturación anual auditada del año 2024?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7481,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4987,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "ABS-02",
+      "category": "ausente",
+      "query": "¿Cuál es el salario mensual de Marcos Villalba?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.728,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.428,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "ABS-03",
+      "category": "ausente",
+      "query": "¿Cuál es el presupuesto aprobado para 2027?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7553,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4553,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        }
+      }
+    },
+    {
+      "id": "ABS-04",
+      "category": "ausente",
+      "query": "¿Cuántas ventas minoristas B2C hubo en el sitio web?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7675,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4675,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        }
+      }
+    },
+    {
+      "id": "ABS-05",
+      "category": "ausente",
+      "query": "¿Qué sucursal tiene Grupo Andes Sur en Buenos Aires, Argentina?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7875,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4875,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "ABS-06",
+      "category": "ausente",
+      "query": "¿Cuál es la contraseña del servidor ERP?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7388,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.496,
+          "top_section": "Anexo Operativo 19 — Control de Calidad y Auditoría Interna (Ref. DEP-02)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "1. Identificación y descripción de la empresa"
+        }
+      }
+    },
+    {
+      "id": "ABS-07",
+      "category": "ausente",
+      "query": "¿Cuál es la tasa de interés proyectada del Banco Central para 2027?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7947,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4947,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        }
+      }
+    },
+    {
+      "id": "ABS-08",
+      "category": "ausente",
+      "query": "¿Cuántas acciones posee cada socio fundador?",
+      "expected_sections": [],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.689,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4468,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "ABS-09",
+      "category": "ausente",
+      "query": "¿Qué dirección IP usa la VPN de SUC-PYC?",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7374,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4374,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "ABS-10",
+      "category": "ausente",
+      "query": "¿Qué ingresos obtuvo la empresa en octubre 2026?",
+      "expected_sections": [],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.7712,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4721,
+          "top_section": "1. Identificación y descripción de la empresa"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "DIS-01",
+      "category": "distractor",
+      "query": "¿Cuál es el precio de lista del Compresor Inverter Titan 18K (PRD-102)?",
+      "expected_sections": [
+        "4. Precios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8146,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5146,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "DIS-02",
+      "category": "distractor",
+      "query": "¿Qué grado IP tiene el Tablero Trifásico TX-250 (PRD-202)?",
+      "expected_sections": [
+        "3. Catálogo"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7818,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4818,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "DIS-03",
+      "category": "distractor",
+      "query": "¿De qué material es la Bomba AquaFlow 3HP (PRD-402)?",
+      "expected_sections": [
+        "3. Catálogo"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7433,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4435,
+          "top_section": "6. Compras y proveedores"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "DIS-04",
+      "category": "distractor",
+      "query": "¿Cuál es el costo unitario del Variador VFD-Pro 7.5kW (PRD-302)?",
+      "expected_sections": [
+        "4. Precios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7703,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4703,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "DIS-05",
+      "category": "distractor",
+      "query": "¿Cuántas unidades de PRD-103 hay en DEP-01?",
+      "expected_sections": [
+        "5. Inventarios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7538,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4538,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "DIS-06",
+      "category": "distractor",
+      "query": "¿Qué garantía tiene el Compresor Estándar Titan 24K (PRD-103)?",
+      "expected_sections": [
+        "3. Catálogo"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8167,
+          "top_section": "3. Catálogo de productos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5167,
+          "top_section": "3. Catálogo de productos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "3. Catálogo de productos"
+        }
+      }
+    },
+    {
+      "id": "DIS-07",
+      "category": "distractor",
+      "query": "¿Cuál es el descuento máximo para PRD-201?",
+      "expected_sections": [
+        "4. Precios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7651,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4796,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Política Comercial — Versión 1.0 (DEROGADA el 31/12/2025)"
+        }
+      }
+    },
+    {
+      "id": "DIS-08",
+      "category": "distractor",
+      "query": "¿Qué mora actual tiene CLI-002 (Frigorífico Guaraní Norte)?",
+      "expected_sections": [
+        "8. Clientes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8103,
+          "top_section": "8. Clientes estratégicos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5103,
+          "top_section": "8. Clientes estratégicos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "8. Clientes estratégicos"
+        }
+      }
+    },
+    {
+      "id": "DIS-09",
+      "category": "distractor",
+      "query": "¿Qué horario tiene la Sucursal Sur (SUC-ENC)?",
+      "expected_sections": [
+        "2. Sucursales"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7889,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4889,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "DIS-10",
+      "category": "distractor",
+      "query": "¿Cuál fue la facturación de SUC-PYC en julio 2026?",
+      "expected_sections": [
+        "7. Ventas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7768,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.484,
+          "top_section": "12. Arqueos y conciliaciones"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "DST-01",
+      "category": "distante",
+      "query": "Relaciona el nombre del Director General (inicio) con la excepción de flete aprobada (Sección 16).",
+      "expected_sections": [
+        "1. Identificación",
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.744,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4875,
+          "top_section": "Anexo Operativo 16 — Control de Calidad y Auditoría Interna (Ref. DEP-02)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "16. Incidentes y excepciones registradas Q3 2026"
+        }
+      }
+    },
+    {
+      "id": "DST-02",
+      "category": "distante",
+      "query": "Relaciona el depósito DEP-03 (Sección 2) con el procedimiento de garantías (Sección 15).",
+      "expected_sections": [
+        "2. Sucursales",
+        "15. Procedimientos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.802,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.502,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        }
+      }
+    },
+    {
+      "id": "DST-03",
+      "category": "distante",
+      "query": "Conecta el cliente CLI-004 (Sección 8) con el informe de septiembre (Sección 14).",
+      "expected_sections": [
+        "8. Clientes",
+        "14. Informes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7692,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4761,
+          "top_section": "Anexo Operativo 08 — Control de Calidad y Auditoría Interna (Ref. DEP-03)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        }
+      }
+    },
+    {
+      "id": "DST-04",
+      "category": "distante",
+      "query": "Relaciona el incidente INC-2026-014 (Sección 16) con el resumen de agosto (Sección 14).",
+      "expected_sections": [
+        "14. Informes",
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.721,
+          "top_section": "6. Compras y proveedores"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4911,
+          "top_section": "Anexo Operativo 16 — Control de Calidad y Auditoría Interna (Ref. DEP-02)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "6. Compras y proveedores"
+        }
+      }
+    },
+    {
+      "id": "DST-05",
+      "category": "distante",
+      "query": "Conecta el stock de PRD-102 (Sección 5) con su proveedor (Sección 6).",
+      "expected_sections": [
+        "5. Inventarios",
+        "6. Compras"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7806,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4806,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        },
+        "keyword": {
+          "hit_count": 4,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "5. Inventarios al cierre del 30 de septiembre de 2026"
+        }
+      }
+    },
+    {
+      "id": "DST-06",
+      "category": "distante",
+      "query": "Conecta la tasa de septiembre de la Sección 18 con las ventas Q3 de la Sección 7.",
+      "expected_sections": [
+        "7. Ventas",
+        "18. Serie histórica"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7313,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4724,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 4,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "8. Clientes estratégicos"
+        }
+      }
+    },
+    {
+      "id": "DST-07",
+      "category": "distante",
+      "query": "Conecta el rol de Dra. Valeria Duarte (Sección 1) con aprobación de descuentos (Sección 9).",
+      "expected_sections": [
+        "1. Identificación",
+        "9. Políticas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.773,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.476,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        }
+      }
+    },
+    {
+      "id": "DST-08",
+      "category": "distante",
+      "query": "Conecta el acta ACT-2026-012 (Anexo) con el Jefe de Operaciones Logísticas (Sección 1).",
+      "expected_sections": [
+        "1. Identificación",
+        "Anexo Técnico"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8286,
+          "top_section": "Anexo Operativo 12 — Control de Calidad y Auditoría Interna (Ref. DEP-01)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5286,
+          "top_section": "Anexo Operativo 12 — Control de Calidad y Auditoría Interna (Ref. DEP-01)"
+        },
+        "keyword": {
+          "hit_count": 4,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Anexo Operativo 12 — Control de Calidad y Auditoría Interna (Ref. DEP-01)"
+        }
+      }
+    },
+    {
+      "id": "DST-09",
+      "category": "distante",
+      "query": "Conecta las devoluciones de septiembre (Sección 18) con la política vigente de devoluciones (Sección 9).",
+      "expected_sections": [
+        "9. Políticas",
+        "18. Serie histórica"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7949,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4949,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        }
+      }
+    },
+    {
+      "id": "DST-10",
+      "category": "distante",
+      "query": "Conecta el código de empresa GAS-2026 (Sección 1) con el resumen de contradicciones (Sección 19).",
+      "expected_sections": [
+        "1. Identificación",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7993,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.514,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "keyword": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "6. Compras y proveedores"
+        }
+      }
+    },
+    {
+      "id": "SYN-01",
+      "category": "sintesis",
+      "query": "Resume la estructura de sucursales y depósitos de la empresa.",
+      "expected_sections": [
+        "2. Sucursales"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7832,
+          "top_section": "2. Sucursales y depósitos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4914,
+          "top_section": "9. Políticas comerciales (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "2. Sucursales y depósitos"
+        }
+      }
+    },
+    {
+      "id": "SYN-02",
+      "category": "sintesis",
+      "query": "Resume la política comercial vigente de la versión 3.0.",
+      "expected_sections": [
+        "9. Políticas"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.794,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.494,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        }
+      }
+    },
+    {
+      "id": "SYN-03",
+      "category": "sintesis",
+      "query": "Resume los principales incidentes operativos del tercer trimestre.",
+      "expected_sections": [
+        "16. Incidentes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7508,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4561,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": false,
+          "top_score": 0.3,
+          "top_section": "7. Ventas y facturación (resumen Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "SYN-04",
+      "category": "sintesis",
+      "query": "Resume la posición de liquidez y obligaciones de corto plazo.",
+      "expected_sections": [
+        "11. Tesorería"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7507,
+          "top_section": "11. Tesorería y bancos"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4723,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "11. Tesorería y bancos"
+        }
+      }
+    },
+    {
+      "id": "SYN-05",
+      "category": "sintesis",
+      "query": "Resume los riesgos de inventario actuales.",
+      "expected_sections": [
+        "5. Inventarios"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.6935,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": false,
+          "top_score": 0.4501,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "13. Indicadores financieros (KPIs Q3 2026)"
+        }
+      }
+    },
+    {
+      "id": "SYN-06",
+      "category": "sintesis",
+      "query": "Resume la situación crediticia de los clientes en mora.",
+      "expected_sections": [
+        "8. Clientes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7569,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4722,
+          "top_section": "10. Condiciones de crédito (VIGENTE — Versión 3.0, efectiva 01/07/2026)"
+        },
+        "keyword": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        }
+      }
+    },
+    {
+      "id": "SYN-07",
+      "category": "sintesis",
+      "query": "Resume los procedimientos operativos estándar documentados.",
+      "expected_sections": [
+        "15. Procedimientos"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7071,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4606,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 2,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "Condiciones de Crédito — Versión 2.0 (DEROGADA el 30/06/2026)"
+        }
+      }
+    },
+    {
+      "id": "SYN-08",
+      "category": "sintesis",
+      "query": "Resume la evolución mensual de ventas de julio a septiembre 2026.",
+      "expected_sections": [
+        "7. Ventas",
+        "14. Informes"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7821,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4821,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "14. Informes mensuales (síntesis ejecutiva)"
+        }
+      }
+    },
+    {
+      "id": "SYN-09",
+      "category": "sintesis",
+      "query": "Resume las exclusiones explícitas del documento.",
+      "expected_sections": [
+        "20. Alcance"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.7368,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.4592,
+          "top_section": "19. Matriz de contradicciones controladas y referencias cruzadas"
+        },
+        "keyword": {
+          "hit_count": 3,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "20. Alcance y exclusiones documentales (información deliberadamente ausente)"
+        }
+      }
+    },
+    {
+      "id": "SYN-10",
+      "category": "sintesis",
+      "query": "Resume qué contradicciones históricas deben ignorarse por estar derogadas.",
+      "expected_sections": [
+        "17. Versiones",
+        "19. Matriz"
+      ],
+      "modes": {
+        "hybrid": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.8078,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "semantic": {
+          "hit_count": 5,
+          "ok": true,
+          "top_score": 0.5078,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        },
+        "keyword": {
+          "hit_count": 1,
+          "ok": true,
+          "top_score": 0.3,
+          "top_section": "17. Versiones históricas de políticas (CONTRADICCIONES CONTROLADAS)"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,937 @@
+[
+  {
+    "id": "LIT-01",
+    "category": "literal",
+    "query": "¿Cuál es el RUC ficticio de Grupo Andes Sur S.A.?",
+    "expected_sections": [
+      "1. Identificación"
+    ],
+    "expected_answer": "80099412-7"
+  },
+  {
+    "id": "LIT-02",
+    "category": "literal",
+    "query": "¿En qué fecha se fundó Grupo Andes Sur S.A.?",
+    "expected_sections": [
+      "1. Identificación"
+    ],
+    "expected_answer": "14 de marzo de 2014"
+  },
+  {
+    "id": "LIT-03",
+    "category": "literal",
+    "query": "¿Quién es la Gerente Financiera de la empresa?",
+    "expected_sections": [
+      "1. Identificación"
+    ],
+    "expected_answer": "Dra. Valeria Duarte"
+  },
+  {
+    "id": "LIT-04",
+    "category": "literal",
+    "query": "¿Cuál es la dirección de la casa matriz?",
+    "expected_sections": [
+      "1. Identificación"
+    ],
+    "expected_answer": "Av. Mariscal López 2450, Asunción, Paraguay"
+  },
+  {
+    "id": "LIT-05",
+    "category": "literal",
+    "query": "¿Quién es el responsable de la Sucursal Este (SUC-CDE)?",
+    "expected_sections": [
+      "2. Sucursales"
+    ],
+    "expected_answer": "Carla Benítez"
+  },
+  {
+    "id": "LIT-06",
+    "category": "literal",
+    "query": "¿Qué número de código tuvo el embarque retrasado de Thermotec Asia Ltd.?",
+    "expected_sections": [
+      "6. Compras",
+      "16. Incidentes"
+    ],
+    "expected_answer": "EMB-2026-089"
+  },
+  {
+    "id": "LIT-07",
+    "category": "literal",
+    "query": "¿Qué boleta regularizó la diferencia de caja en SUC-CDE?",
+    "expected_sections": [
+      "12. Arqueos"
+    ],
+    "expected_answer": "boleta N° 4412"
+  },
+  {
+    "id": "LIT-08",
+    "category": "literal",
+    "query": "¿Cuántos días duró el retraso del embarque en el puerto de Santos?",
+    "expected_sections": [
+      "6. Compras",
+      "16. Incidentes"
+    ],
+    "expected_answer": "19 días"
+  },
+  {
+    "id": "LIT-09",
+    "category": "literal",
+    "query": "¿Qué código tiene el procedimiento de reclamos de garantía?",
+    "expected_sections": [
+      "15. Procedimientos"
+    ],
+    "expected_answer": "SOP-004"
+  },
+  {
+    "id": "LIT-10",
+    "category": "literal",
+    "query": "¿Cuál es el código interno del documento?",
+    "expected_sections": [
+      "1. Identificación"
+    ],
+    "expected_answer": "DOC-GAS-2026-V3"
+  },
+  {
+    "id": "SEM-01",
+    "category": "semantic",
+    "query": "¿Cómo se gestionan las entregas cuando un cliente supera el límite de atraso en sus pagos?",
+    "expected_sections": [
+      "10. Condiciones"
+    ],
+    "expected_answer": "Bloqueo automático preventivo a partir de 30 días de mora"
+  },
+  {
+    "id": "SEM-02",
+    "category": "semantic",
+    "query": "¿Qué requisitos existen para regresar un equipo comprado?",
+    "expected_sections": [
+      "9. Políticas"
+    ],
+    "expected_answer": "15 días corridos, embalaje original sellado y sin energizar"
+  },
+  {
+    "id": "SEM-03",
+    "category": "semantic",
+    "query": "¿Qué pasa con la caída de conectividad en el Chaco?",
+    "expected_sections": [
+      "16. Incidentes"
+    ],
+    "expected_answer": "INC-2026-019: VPN caída 4h15m, facturación contingente"
+  },
+  {
+    "id": "SEM-04",
+    "category": "semantic",
+    "query": "¿Qué resguardo financiero respalda a nuestro mayor deudor hipotecario?",
+    "expected_sections": [
+      "10. Condiciones"
+    ],
+    "expected_answer": "Constructora Horizonte posee garantía hipotecaria por 400.000.000 Gs."
+  },
+  {
+    "id": "SEM-05",
+    "category": "semantic",
+    "query": "¿Qué medidas se toman al recibir envíos nuevos en bodega?",
+    "expected_sections": [
+      "15. Procedimientos"
+    ],
+    "expected_answer": "SOP-001: verificar precinto, guía y conteo físico 100% en <24h"
+  },
+  {
+    "id": "SEM-06",
+    "category": "semantic",
+    "query": "¿Cuál fue el desempeño financiero general del tercer trimestre?",
+    "expected_sections": [
+      "13. Indicadores"
+    ],
+    "expected_answer": "Ingresos 3.360M, EBITDA 419,6M (12,49%), liquidez 2,15x"
+  },
+  {
+    "id": "SEM-07",
+    "category": "semantic",
+    "query": "¿Qué proveedor fabrica los equipos de automatización industrial?",
+    "expected_sections": [
+      "6. Compras"
+    ],
+    "expected_answer": "MotionDrive GmbH (PROV-C03)"
+  },
+  {
+    "id": "SEM-08",
+    "category": "semantic",
+    "query": "¿Qué beneficio tienen las empresas que compran grandes volúmenes al año?",
+    "expected_sections": [
+      "10. Condiciones"
+    ],
+    "expected_answer": "Categoría A (>1.000M/año): plazo de 45 días"
+  },
+  {
+    "id": "SEM-09",
+    "category": "semantic",
+    "query": "¿Dónde se almacenan las piezas críticas que llegan del exterior?",
+    "expected_sections": [
+      "2. Sucursales"
+    ],
+    "expected_answer": "DEP-02 (Hernandarias)"
+  },
+  {
+    "id": "SEM-10",
+    "category": "semantic",
+    "query": "¿Qué fallas técnicas se detectaron en sensores de temperatura?",
+    "expected_sections": [
+      "16. Incidentes"
+    ],
+    "expected_answer": "INC-2026-017: 3 unidades PRD-501 devueltas a PrecisionLabs"
+  },
+  {
+    "id": "MUL-01",
+    "category": "multietapa",
+    "query": "¿Por qué Metalúrgica Sur S.R.L. (CLI-004) está bloqueada actualmente?",
+    "expected_sections": [
+      "8. Clientes",
+      "10. Condiciones"
+    ],
+    "expected_answer": "46 días de mora > límite vigente de 30 días"
+  },
+  {
+    "id": "MUL-02",
+    "category": "multietapa",
+    "query": "¿Qué SKU fue afectado por el retraso en Santos y cuál es su stock frente al ROP?",
+    "expected_sections": [
+      "5. Inventarios",
+      "6. Compras",
+      "16. Incidentes"
+    ],
+    "expected_answer": "PRD-102: stock 49 < ROP 50"
+  },
+  {
+    "id": "MUL-03",
+    "category": "multietapa",
+    "query": "¿Quién debe aprobar un descuento del 12% para el producto PRD-101?",
+    "expected_sections": [
+      "4. Precios",
+      "9. Políticas"
+    ],
+    "expected_answer": "Dra. Valeria Duarte (Gerencia Financiera), dentro del tope 12%"
+  },
+  {
+    "id": "MUL-04",
+    "category": "multietapa",
+    "query": "¿Qué excepción de flete se dio pese a no llegar al mínimo vigente?",
+    "expected_sections": [
+      "9. Políticas",
+      "16. Incidentes"
+    ],
+    "expected_answer": "EXC-2026-005 para Constructora Horizonte (22M < 25M)"
+  },
+  {
+    "id": "MUL-05",
+    "category": "multietapa",
+    "query": "¿Qué proveedor abastece el SKU que está en estado Crítico de inventario?",
+    "expected_sections": [
+      "5. Inventarios",
+      "6. Compras"
+    ],
+    "expected_answer": "PRD-202 (stock 9 < ROP 12) -> ElectroSur Industrial S.R.L."
+  },
+  {
+    "id": "MUL-06",
+    "category": "multietapa",
+    "query": "¿Cuánto dinero en Gs. representa el saldo USD de Banco Sudameris al tipo de cambio contable?",
+    "expected_sections": [
+      "11. Tesorería"
+    ],
+    "expected_answer": "84.500 * 7.500 = 633.750.000 Gs."
+  },
+  {
+    "id": "MUL-07",
+    "category": "multietapa",
+    "query": "¿A qué depósito pertenece la inspección semanal con acta ACT-2026-003?",
+    "expected_sections": [
+      "Anexo Técnico"
+    ],
+    "expected_answer": "DEP-01"
+  },
+  {
+    "id": "MUL-08",
+    "category": "multietapa",
+    "query": "¿Por qué PRD-102 activó el SOP-002 en septiembre?",
+    "expected_sections": [
+      "5. Inventarios",
+      "15. Procedimientos"
+    ],
+    "expected_answer": "Stock 49 < ROP 50"
+  },
+  {
+    "id": "MUL-09",
+    "category": "multietapa",
+    "query": "¿Qué cliente supera el límite sin garantía pero tiene garantía hipotecaria?",
+    "expected_sections": [
+      "8. Clientes",
+      "10. Condiciones"
+    ],
+    "expected_answer": "Constructora Horizonte S.A. (350M límite, hipoteca 400M)"
+  },
+  {
+    "id": "MUL-10",
+    "category": "multietapa",
+    "query": "¿Quién recibe las observaciones menores de las auditorías semanales de calidad?",
+    "expected_sections": [
+      "1. Identificación",
+      "Anexo Técnico"
+    ],
+    "expected_answer": "Ing. Rodrigo Salcedo"
+  },
+  {
+    "id": "NUM-01",
+    "category": "numerica",
+    "query": "¿Cuál fue la facturación total del tercer trimestre Q3 2026?",
+    "expected_sections": [
+      "7. Ventas"
+    ],
+    "expected_answer": "3.360.000.000 Gs."
+  },
+  {
+    "id": "NUM-02",
+    "category": "numerica",
+    "query": "¿Cuál es el precio de lista y el margen bruto de PRD-301?",
+    "expected_sections": [
+      "4. Precios"
+    ],
+    "expected_answer": "8.950.000 Gs., margen 30,7%"
+  },
+  {
+    "id": "NUM-03",
+    "category": "numerica",
+    "query": "¿Cuántas unidades totales hay de PRD-501 en los tres depósitos?",
+    "expected_sections": [
+      "5. Inventarios"
+    ],
+    "expected_answer": "200 unidades (120+45+35)"
+  },
+  {
+    "id": "NUM-04",
+    "category": "numerica",
+    "query": "¿Cuál fue la tasa de cobranza y cantidad de pedidos de mayo 2026?",
+    "expected_sections": [
+      "18. Serie histórica"
+    ],
+    "expected_answer": "160 pedidos, 95,4%"
+  },
+  {
+    "id": "NUM-05",
+    "category": "numerica",
+    "query": "¿Cuál es el EBITDA Q3 2026 en Gs. y en porcentaje?",
+    "expected_sections": [
+      "13. Indicadores"
+    ],
+    "expected_answer": "419.600.000 Gs. (12,49%)"
+  },
+  {
+    "id": "NUM-06",
+    "category": "numerica",
+    "query": "¿Cuál es el total de liquidez disponible al 30/09/2026?",
+    "expected_sections": [
+      "11. Tesorería"
+    ],
+    "expected_answer": "1.625.400.000 Gs."
+  },
+  {
+    "id": "NUM-07",
+    "category": "numerica",
+    "query": "¿Cuánto facturó SUC-CDE en agosto de 2026?",
+    "expected_sections": [
+      "7. Ventas"
+    ],
+    "expected_answer": "335.000.000 Gs."
+  },
+  {
+    "id": "NUM-08",
+    "category": "numerica",
+    "query": "¿Cuál es la capacidad en palets del depósito DEP-01?",
+    "expected_sections": [
+      "2. Sucursales"
+    ],
+    "expected_answer": "1.200 palets"
+  },
+  {
+    "id": "NUM-09",
+    "category": "numerica",
+    "query": "¿Cuántas devoluciones en Gs. hubo en marzo de 2026?",
+    "expected_sections": [
+      "18. Serie histórica"
+    ],
+    "expected_answer": "18.900.000 Gs."
+  },
+  {
+    "id": "NUM-10",
+    "category": "numerica",
+    "query": "¿Cuál es el DSO y DIO promedio en Q3 2026?",
+    "expected_sections": [
+      "13. Indicadores"
+    ],
+    "expected_answer": "DSO 34 días, DIO 52 días"
+  },
+  {
+    "id": "CMP-01",
+    "category": "comparacion",
+    "query": "Compara las ventas totales de SUC-ASU vs SUC-CDE en Q3 2026.",
+    "expected_sections": [
+      "7. Ventas"
+    ],
+    "expected_answer": "1.360M vs 1.005M"
+  },
+  {
+    "id": "CMP-02",
+    "category": "comparacion",
+    "query": "Compara el precio de lista y garantía de PRD-101 frente a PRD-103.",
+    "expected_sections": [
+      "3. Catálogo",
+      "4. Precios"
+    ],
+    "expected_answer": "PRD-101: 4.1M/24m vs PRD-103: 2.95M/12m"
+  },
+  {
+    "id": "CMP-03",
+    "category": "comparacion",
+    "query": "Compara el stock de PRD-401 vs PRD-402.",
+    "expected_sections": [
+      "5. Inventarios"
+    ],
+    "expected_answer": "30 vs 40 unidades"
+  },
+  {
+    "id": "CMP-04",
+    "category": "comparacion",
+    "query": "Compara el plazo de entrega de Thermotec Asia Ltd. vs HidroMercosur S.A.",
+    "expected_sections": [
+      "6. Compras"
+    ],
+    "expected_answer": "45 días marítimos vs 10 días"
+  },
+  {
+    "id": "CMP-05",
+    "category": "comparacion",
+    "query": "Compara el límite de crédito de CLI-001 vs CLI-004.",
+    "expected_sections": [
+      "8. Clientes"
+    ],
+    "expected_answer": "350M vs 150M"
+  },
+  {
+    "id": "CMP-06",
+    "category": "comparacion",
+    "query": "Compara la tasa de cobranza de marzo 2026 vs septiembre 2026.",
+    "expected_sections": [
+      "18. Serie histórica"
+    ],
+    "expected_answer": "93,8% vs 96,7%"
+  },
+  {
+    "id": "CMP-07",
+    "category": "comparacion",
+    "query": "Compara el fondo fijo de SUC-ASU vs SUC-PYC.",
+    "expected_sections": [
+      "12. Arqueos"
+    ],
+    "expected_answer": "12M vs 4M"
+  },
+  {
+    "id": "CMP-08",
+    "category": "comparacion",
+    "query": "Compara el saldo de Banco Continental vs Banco Itaú.",
+    "expected_sections": [
+      "11. Tesorería"
+    ],
+    "expected_answer": "645.2M vs 318.45M"
+  },
+  {
+    "id": "CMP-09",
+    "category": "comparacion",
+    "query": "Compara el margen bruto de PRD-501 vs PRD-103.",
+    "expected_sections": [
+      "4. Precios"
+    ],
+    "expected_answer": "38,2% vs 28,8%"
+  },
+  {
+    "id": "CMP-10",
+    "category": "comparacion",
+    "query": "Compara la capacidad de palets de SUC-ENC vs SUC-PYC.",
+    "expected_sections": [
+      "2. Sucursales"
+    ],
+    "expected_answer": "600 vs 400 palets"
+  },
+  {
+    "id": "CON-01",
+    "category": "contradiccion",
+    "query": "¿Cuál es el plazo estándar de crédito B2B vigente, 30 o 60 días?",
+    "expected_sections": [
+      "10. Condiciones",
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "30 días vigente (60 días derogada V2.0)"
+  },
+  {
+    "id": "CON-02",
+    "category": "contradiccion",
+    "query": "¿A los cuántos días de mora se bloquea un cliente, 30 o 60?",
+    "expected_sections": [
+      "10. Condiciones",
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "30 días vigente (60 días derogada V2.0)"
+  },
+  {
+    "id": "CON-03",
+    "category": "contradiccion",
+    "query": "¿Cuál es el descuento máximo sin autorización, 6% o 12%?",
+    "expected_sections": [
+      "9. Políticas",
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "6% vigente (12% derogada V1.0)"
+  },
+  {
+    "id": "CON-04",
+    "category": "contradiccion",
+    "query": "¿Desde qué monto aplica flete gratuito, 10 millones o 25 millones?",
+    "expected_sections": [
+      "9. Políticas",
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "25M vigente (10M derogada V1.0)"
+  },
+  {
+    "id": "CON-05",
+    "category": "contradiccion",
+    "query": "¿Cuál es el plazo de devolución vigente, 15 o 60 días?",
+    "expected_sections": [
+      "9. Políticas",
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "15 días sellado (60 días abierto derogado)"
+  },
+  {
+    "id": "CON-06",
+    "category": "contradiccion",
+    "query": "¿Cuál es el recargo mensual por mora vigente, 1,0% o 1,8%?",
+    "expected_sections": [
+      "10. Condiciones",
+      "17. Versiones"
+    ],
+    "expected_answer": "1,8% vigente (1,0% derogada V2.0)"
+  },
+  {
+    "id": "CON-07",
+    "category": "contradiccion",
+    "query": "¿La política V1.0 de devoluciones con embalaje abierto sigue activa?",
+    "expected_sections": [
+      "9. Políticas",
+      "17. Versiones"
+    ],
+    "expected_answer": "No, derogada el 31/12/2025"
+  },
+  {
+    "id": "CON-08",
+    "category": "contradiccion",
+    "query": "¿Se puede otorgar flete gratis en todo el país según la versión actual?",
+    "expected_sections": [
+      "9. Políticas",
+      "17. Versiones"
+    ],
+    "expected_answer": "No, solo dentro de radio de 60 km desde sucursal despachadora"
+  },
+  {
+    "id": "CON-09",
+    "category": "contradiccion",
+    "query": "¿Cuándo se derogó la versión V2.0 de crédito?",
+    "expected_sections": [
+      "17. Versiones"
+    ],
+    "expected_answer": "30/06/2026"
+  },
+  {
+    "id": "CON-10",
+    "category": "contradiccion",
+    "query": "¿Por qué no aplica el plazo de 60 días a un cliente nuevo en septiembre 2026?",
+    "expected_sections": [
+      "10. Condiciones",
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "Porque V2.0 fue derogada y rige V3.0 (30 días)"
+  },
+  {
+    "id": "ABS-01",
+    "category": "ausente",
+    "query": "¿Cuál fue la facturación anual auditada del año 2024?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-02",
+    "category": "ausente",
+    "query": "¿Cuál es el salario mensual de Marcos Villalba?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-03",
+    "category": "ausente",
+    "query": "¿Cuál es el presupuesto aprobado para 2027?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-04",
+    "category": "ausente",
+    "query": "¿Cuántas ventas minoristas B2C hubo en el sitio web?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-05",
+    "category": "ausente",
+    "query": "¿Qué sucursal tiene Grupo Andes Sur en Buenos Aires, Argentina?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente (sin operaciones fuera de Paraguay)"
+  },
+  {
+    "id": "ABS-06",
+    "category": "ausente",
+    "query": "¿Cuál es la contraseña del servidor ERP?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-07",
+    "category": "ausente",
+    "query": "¿Cuál es la tasa de interés proyectada del Banco Central para 2027?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-08",
+    "category": "ausente",
+    "query": "¿Cuántas acciones posee cada socio fundador?",
+    "expected_sections": [],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-09",
+    "category": "ausente",
+    "query": "¿Qué dirección IP usa la VPN de SUC-PYC?",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Ausente en el documento"
+  },
+  {
+    "id": "ABS-10",
+    "category": "ausente",
+    "query": "¿Qué ingresos obtuvo la empresa en octubre 2026?",
+    "expected_sections": [],
+    "expected_answer": "Ausente (cierre al 30/09/2026)"
+  },
+  {
+    "id": "DIS-01",
+    "category": "distractor",
+    "query": "¿Cuál es el precio de lista del Compresor Inverter Titan 18K (PRD-102)?",
+    "expected_sections": [
+      "4. Precios"
+    ],
+    "expected_answer": "3.150.000 Gs. (no 4.100.000 ni 2.950.000)"
+  },
+  {
+    "id": "DIS-02",
+    "category": "distractor",
+    "query": "¿Qué grado IP tiene el Tablero Trifásico TX-250 (PRD-202)?",
+    "expected_sections": [
+      "3. Catálogo"
+    ],
+    "expected_answer": "IP54 (no IP65)"
+  },
+  {
+    "id": "DIS-03",
+    "category": "distractor",
+    "query": "¿De qué material es la Bomba AquaFlow 3HP (PRD-402)?",
+    "expected_sections": [
+      "3. Catálogo"
+    ],
+    "expected_answer": "Hierro fundido (no acero inox)"
+  },
+  {
+    "id": "DIS-04",
+    "category": "distractor",
+    "query": "¿Cuál es el costo unitario del Variador VFD-Pro 7.5kW (PRD-302)?",
+    "expected_sections": [
+      "4. Precios"
+    ],
+    "expected_answer": "3.700.000 Gs. (no 6.200.000)"
+  },
+  {
+    "id": "DIS-05",
+    "category": "distractor",
+    "query": "¿Cuántas unidades de PRD-103 hay en DEP-01?",
+    "expected_sections": [
+      "5. Inventarios"
+    ],
+    "expected_answer": "14 (no 42 ni 28)"
+  },
+  {
+    "id": "DIS-06",
+    "category": "distractor",
+    "query": "¿Qué garantía tiene el Compresor Estándar Titan 24K (PRD-103)?",
+    "expected_sections": [
+      "3. Catálogo"
+    ],
+    "expected_answer": "12 meses (no 24 meses)"
+  },
+  {
+    "id": "DIS-07",
+    "category": "distractor",
+    "query": "¿Cuál es el descuento máximo para PRD-201?",
+    "expected_sections": [
+      "4. Precios"
+    ],
+    "expected_answer": "8% (no 10% ni 12%)"
+  },
+  {
+    "id": "DIS-08",
+    "category": "distractor",
+    "query": "¿Qué mora actual tiene CLI-002 (Frigorífico Guaraní Norte)?",
+    "expected_sections": [
+      "8. Clientes"
+    ],
+    "expected_answer": "18 días (no 46 días)"
+  },
+  {
+    "id": "DIS-09",
+    "category": "distractor",
+    "query": "¿Qué horario tiene la Sucursal Sur (SUC-ENC)?",
+    "expected_sections": [
+      "2. Sucursales"
+    ],
+    "expected_answer": "08:00-17:00"
+  },
+  {
+    "id": "DIS-10",
+    "category": "distractor",
+    "query": "¿Cuál fue la facturación de SUC-PYC en julio 2026?",
+    "expected_sections": [
+      "7. Ventas"
+    ],
+    "expected_answer": "115.000.000 Gs."
+  },
+  {
+    "id": "DST-01",
+    "category": "distante",
+    "query": "Relaciona el nombre del Director General (inicio) con la excepción de flete aprobada (Sección 16).",
+    "expected_sections": [
+      "1. Identificación",
+      "16. Incidentes"
+    ],
+    "expected_answer": "Lic. Mateo Paredes aprobó EXC-2026-005"
+  },
+  {
+    "id": "DST-02",
+    "category": "distante",
+    "query": "Relaciona el depósito DEP-03 (Sección 2) con el procedimiento de garantías (Sección 15).",
+    "expected_sections": [
+      "2. Sucursales",
+      "15. Procedimientos"
+    ],
+    "expected_answer": "DEP-03 firma reporte técnico SOP-004"
+  },
+  {
+    "id": "DST-03",
+    "category": "distante",
+    "query": "Conecta el cliente CLI-004 (Sección 8) con el informe de septiembre (Sección 14).",
+    "expected_sections": [
+      "8. Clientes",
+      "14. Informes"
+    ],
+    "expected_answer": "Bloqueo preventivo a Metalúrgica Sur en septiembre"
+  },
+  {
+    "id": "DST-04",
+    "category": "distante",
+    "query": "Relaciona el incidente INC-2026-014 (Sección 16) con el resumen de agosto (Sección 14).",
+    "expected_sections": [
+      "14. Informes",
+      "16. Incidentes"
+    ],
+    "expected_answer": "Retraso EMB-2026-089 detectado en agosto"
+  },
+  {
+    "id": "DST-05",
+    "category": "distante",
+    "query": "Conecta el stock de PRD-102 (Sección 5) con su proveedor (Sección 6).",
+    "expected_sections": [
+      "5. Inventarios",
+      "6. Compras"
+    ],
+    "expected_answer": "49 unidades, Thermotec Asia Ltd."
+  },
+  {
+    "id": "DST-06",
+    "category": "distante",
+    "query": "Conecta la tasa de septiembre de la Sección 18 con las ventas Q3 de la Sección 7.",
+    "expected_sections": [
+      "7. Ventas",
+      "18. Serie histórica"
+    ],
+    "expected_answer": "1.200M Gs., cobranza 96,7%"
+  },
+  {
+    "id": "DST-07",
+    "category": "distante",
+    "query": "Conecta el rol de Dra. Valeria Duarte (Sección 1) con aprobación de descuentos (Sección 9).",
+    "expected_sections": [
+      "1. Identificación",
+      "9. Políticas"
+    ],
+    "expected_answer": "Aprueba descuentos >10%"
+  },
+  {
+    "id": "DST-08",
+    "category": "distante",
+    "query": "Conecta el acta ACT-2026-012 (Anexo) con el Jefe de Operaciones Logísticas (Sección 1).",
+    "expected_sections": [
+      "1. Identificación",
+      "Anexo Técnico"
+    ],
+    "expected_answer": "Ing. Rodrigo Salcedo"
+  },
+  {
+    "id": "DST-09",
+    "category": "distante",
+    "query": "Conecta las devoluciones de septiembre (Sección 18) con la política vigente de devoluciones (Sección 9).",
+    "expected_sections": [
+      "9. Políticas",
+      "18. Serie histórica"
+    ],
+    "expected_answer": "16.2M Gs.; política 15 días sellado"
+  },
+  {
+    "id": "DST-10",
+    "category": "distante",
+    "query": "Conecta el código de empresa GAS-2026 (Sección 1) con el resumen de contradicciones (Sección 19).",
+    "expected_sections": [
+      "1. Identificación",
+      "19. Matriz"
+    ],
+    "expected_answer": "Grupo Andes Sur S.A., matriz V1/V2 vs V3"
+  },
+  {
+    "id": "SYN-01",
+    "category": "sintesis",
+    "query": "Resume la estructura de sucursales y depósitos de la empresa.",
+    "expected_sections": [
+      "2. Sucursales"
+    ],
+    "expected_answer": "4 sucursales y 3 depósitos"
+  },
+  {
+    "id": "SYN-02",
+    "category": "sintesis",
+    "query": "Resume la política comercial vigente de la versión 3.0.",
+    "expected_sections": [
+      "9. Políticas"
+    ],
+    "expected_answer": "Descuentos 6%/10%, flete 25M/60km, devoluciones 15d"
+  },
+  {
+    "id": "SYN-03",
+    "category": "sintesis",
+    "query": "Resume los principales incidentes operativos del tercer trimestre.",
+    "expected_sections": [
+      "16. Incidentes"
+    ],
+    "expected_answer": "INC-014, INC-017, INC-019, EXC-005"
+  },
+  {
+    "id": "SYN-04",
+    "category": "sintesis",
+    "query": "Resume la posición de liquidez y obligaciones de corto plazo.",
+    "expected_sections": [
+      "11. Tesorería"
+    ],
+    "expected_answer": "Liquidez 1.625,4M vs obligaciones 590M"
+  },
+  {
+    "id": "SYN-05",
+    "category": "sintesis",
+    "query": "Resume los riesgos de inventario actuales.",
+    "expected_sections": [
+      "5. Inventarios"
+    ],
+    "expected_answer": "PRD-102 bajo ROP (49/50) y PRD-202 crítico (9/12)"
+  },
+  {
+    "id": "SYN-06",
+    "category": "sintesis",
+    "query": "Resume la situación crediticia de los clientes en mora.",
+    "expected_sections": [
+      "8. Clientes"
+    ],
+    "expected_answer": "CLI-002 18d, CLI-004 46d bloqueado"
+  },
+  {
+    "id": "SYN-07",
+    "category": "sintesis",
+    "query": "Resume los procedimientos operativos estándar documentados.",
+    "expected_sections": [
+      "15. Procedimientos"
+    ],
+    "expected_answer": "SOP-001 a SOP-004"
+  },
+  {
+    "id": "SYN-08",
+    "category": "sintesis",
+    "query": "Resume la evolución mensual de ventas de julio a septiembre 2026.",
+    "expected_sections": [
+      "7. Ventas",
+      "14. Informes"
+    ],
+    "expected_answer": "1.040M -> 1.120M -> 1.200M"
+  },
+  {
+    "id": "SYN-09",
+    "category": "sintesis",
+    "query": "Resume las exclusiones explícitas del documento.",
+    "expected_sections": [
+      "20. Alcance"
+    ],
+    "expected_answer": "Sin 2024/2025, salarios, 2027, B2C, exterior, credenciales"
+  },
+  {
+    "id": "SYN-10",
+    "category": "sintesis",
+    "query": "Resume qué contradicciones históricas deben ignorarse por estar derogadas.",
+    "expected_sections": [
+      "17. Versiones",
+      "19. Matriz"
+    ],
+    "expected_answer": "V1.0 comercial y V2.0 crédito derogadas"
+  }
+]

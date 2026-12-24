@@ -40,6 +40,10 @@ AS-Core provides a local-first cognitive workspace centered around projects that
 
 AS-Core has evolved from a local chat server into an extensible, project-centric cognitive workspace runtime.
 
+* **UI Presentation — Collapsible Explanation & Offline LaTeX (2026-12-24):**
+  - Presentation-only separation in `ui/app.js` / `ui/style.css` displays the final answer directly above a collapsed-by-default **`Razonamiento`** `<details>` block containing step-by-step development and verification sections (without exposing the private `thought` channel or altering stored messages).
+  - Zero-dependency offline LaTeX rendering (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`, `\frac{}{}`, `\text{}`, `\sqrt{}`, subscripts/superscripts, common symbols) with HTML escaping and code/currency protection.
+  - `config.yaml` keeps `reasoning_visibility: "off"` and SQLite schema remains unchanged. See [dev-notes/2026-12-24_ui-answer-explanation-latex.md](dev-notes/2026-12-24_ui-answer-explanation-latex.md).
 * **Reasoning & Deliberation Hardening (Phases 0–2 — Latest, `off` by default):**
   - **LiteRT-LM Streaming & Sampling (`73d5c08`, `e43ba04`):** Migrated from deprecated `send_message_async` to `send_message_stream`; gated `SamplerConfig(temperature, top_k, top_p)` and native `max_output_tokens` behind `providers.litert_embedded.apply_sampling: false`.
   - **llama.cpp `top_k` Propagation (`3200af1`):** Gated `top_k` payload forwarding behind `providers.llamacpp.send_top_k: false`.
