@@ -35,3 +35,26 @@
 
 - `deleteDocument` / `clearDocuments` usan confirmación nativa `confirm()` en lugar de modal inline (mismo nivel de protección funcional, cambio mínimo).
 - No se realizó captura visual automatizada con navegador externo en esta pasada porque no había servidor activo en el puerto 8000 y las pruebas se enfocaron en código, contratos API y sintaxis.
+
+---
+
+## 5. Subetapa posterior — Respuesta principal + `Razonamiento` desplegable + LaTeX offline (2026-12-24)
+
+**Commit funcional:** `661b616` | **Archivos:** `ui/app.js`, `ui/style.css`
+
+### Implementación (exclusivamente presentación)
+- **`splitUserExplanation()` (`ui/app.js`):**
+  - **Prioridad 1 (respuesta final tras desarrollo):** reconoce `Respuesta:`, `Respuesta final:`, `Resultado:` y `Conclusión:` (texto plano, `**negrita**` o encabezado Markdown `#–###`). Muestra ese contenido como respuesta principal, mueve el desarrollo previo y cualquier sección posterior `Verificación:` / `Comprobación:` dentro del bloque plegable **`Razonamiento`**, y omite introducciones genéricas en la respuesta principal.
+  - **Prioridad 2 (explicación tras respuesta):** conserva soporte para `**Razón:**`, `**Razonamiento:**`, `**Análisis:**`, `**Explicación:**`, `**Desarrollo:**`, `**Cálculo:**`, `**Paso a paso:**`, `**Justificación:**` y `**Demostración:**`.
+  - **Fallback conservador:** sin encabezado reconocible, muestra el texto íntegro sin crear bloques vacíos.
+- **`renderAssistantMessage()` (`ui/app.js`):** renderiza `<details class="reasoning-block"><summary class="reasoning-summary">Razonamiento</summary>...</details>` **cerrado por defecto**, preserva el estado abierto/cerrado durante el streaming y aplica la misma lógica a mensajes históricos (`appendMessage()`).
+- **`renderLatex()` / `renderLatexInner()` / `formatMarkdown()` (`ui/app.js`):** renderizador LaTeX **offline sin dependencias ni CDN** (`$$...$$`, `\[...\]`, `$...$`, `\(...\)`, `\frac{}{}` anidado, `\text{}`, `\mathrm{}`, `\mathbf{}`, `\sqrt{}`, sub/superíndices, operadores y griegas frecuentes), protegiendo código (` ``` ` / `` ` ``), precios simples (`$100`, `$200`) y escapando HTML contra XSS. Añade encabezados (`#–###`), cursiva y listas.
+- **`ui/style.css`:** estilos para `.response-main`, `.reasoning-block`, `.reasoning-summary`, `.reasoning-body`, `.math-block`, `.math-inline`, `.math-frac`/`.math-num`/`.math-den`, `.md-heading` y `.md-list-item`.
+
+### Restricciones preservadas y pruebas
+- `config.yaml` intacto (`reasoning_visibility: "off"`); canal privado `thought` **no** expuesto; SQLite sin cambios ni migraciones; contenido original en `chatHistory`/BD inmutado.
+- **Pruebas:** `node --check ui/app.js` (`SYNTAX OK`), regresión de separador (`13/13 PASS`), renderizado LaTeX/XSS/código/precios/respuestas reales `E2B` y `E4B` (`17/17 PASS`).
+
+### Limitaciones conocidas
+- El renderizador LaTeX offline cubre el subconjunto más frecuente; no sustituye la tipografía completa de KaTeX (no instalado localmente).
+- La separación visual depende de encabezados explícitos generados por el modelo; la prosa libre sin encabezado se muestra completa sin bloque `Razonamiento`.
