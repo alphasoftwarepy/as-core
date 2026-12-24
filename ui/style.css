@@ -1580,3 +1580,116 @@ select option:disabled {
     font-weight: 600;
 }
 
+/* ── Collapsible Explanation ("Razonamiento") ─────────────── */
+.response-main {
+    margin-bottom: 0.45rem;
+}
+
+.reasoning-block {
+    margin-top: 0.65rem;
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    border-radius: 8px;
+    background: rgba(21, 26, 38, 0.65);
+    overflow: hidden;
+}
+
+.reasoning-summary {
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(196, 181, 253, 0.92);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.15s ease;
+}
+
+.reasoning-summary::-webkit-details-marker {
+    display: none;
+}
+
+.reasoning-summary::before {
+    content: "▸";
+    display: inline-block;
+    font-size: 0.75rem;
+    transition: transform 0.15s ease;
+}
+
+.reasoning-block[open] .reasoning-summary::before {
+    transform: rotate(90deg);
+}
+
+.reasoning-summary:hover {
+    background: rgba(167, 139, 250, 0.1);
+}
+
+.reasoning-body {
+    padding: 0.55rem 0.85rem 0.7rem;
+    border-top: 1px solid rgba(167, 139, 250, 0.15);
+    font-size: 0.88rem;
+    color: rgba(225, 229, 235, 0.88);
+    line-height: 1.55;
+}
+
+/* ── Offline LaTeX / Math Rendering ───────────────────────── */
+.math-inline {
+    font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+    font-style: italic;
+    padding: 0 0.12rem;
+    color: #e2e8f0;
+}
+
+.math-block {
+    font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+    font-size: 1.05rem;
+    text-align: center;
+    padding: 0.55rem 0.85rem;
+    margin: 0.5rem 0;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(110, 168, 254, 0.18);
+    overflow-x: auto;
+}
+
+.math-text {
+    font-style: normal;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 0.2rem;
+    line-height: 1.15;
+    font-size: 0.92em;
+}
+
+.math-num {
+    border-bottom: 1px solid currentColor;
+    padding: 0 0.25rem 0.08rem;
+}
+
+.math-den {
+    padding: 0.08rem 0.25rem 0;
+}
+
+.md-heading {
+    font-weight: 600;
+    margin: 0.5rem 0 0.25rem;
+    color: #f0f2f5;
+}
+
+.md-h1 { font-size: 1.1rem; }
+.md-h2 { font-size: 1.02rem; }
+.md-h3 { font-size: 0.94rem; }
+
+.md-list-item {
+    padding-left: 0.65rem;
+    margin: 0.15rem 0;
+}
+

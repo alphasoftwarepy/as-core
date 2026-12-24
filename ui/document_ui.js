@@ -178,6 +178,9 @@ function _renderStatusBadge(status) {
 
 // ── Delete all ──────────────────────────────────────────────────
 async function clearDocuments() {
+    if (!confirm('¿Eliminar TODOS los documentos indexados? Esta acción no se puede deshacer.')) {
+        return;
+    }
     try {
         const res = await fetch('/api/rag/documents', { method: 'DELETE' });
         if (!res.ok) throw new Error('Error clearing documents');
@@ -192,6 +195,9 @@ async function clearDocuments() {
 
 // ── Delete individual ───────────────────────────────────────────
 async function deleteDocument(docId) {
+    if (!confirm('¿Eliminar este documento de la base de conocimiento?')) {
+        return;
+    }
     try {
         const res = await fetch(`/api/rag/documents/${docId}`, { method: 'DELETE' });
         if (!res.ok) {

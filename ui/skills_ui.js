@@ -19,6 +19,7 @@ const SKILL_ICONS = {
     business:           '💼',
     legal:              '⚖️',
     content_creator:    '🎬',
+    programming:        '💻',
     csv_data_extractor: '📊',
     json_validator_lab: '📐',
 };
@@ -56,6 +57,12 @@ const SUGGESTION_RULES = [
         keywords: ['reels','reel','caption','hook','contenido','video','tiktok','viral',
                    'post','hashtag','instagram','stories','content','creator','influencer'],
     },
+    {
+        skill: 'programming',
+        keywords: ['código','codigo','programar','python','javascript','typescript','bug',
+                   'error','refactor','función','funcion','api','backend','frontend','sql',
+                   'code','debug','script','architecture'],
+    },
 ];
 
 const FILENAME_RULES = [
@@ -64,6 +71,7 @@ const FILENAME_RULES = [
     { skill: 'sales',           patterns: ['sales','ventas','prospecto','leads','pipeline'] },
     { skill: 'business',        patterns: ['business','negocio','plan','strategy','finance','finanzas'] },
     { skill: 'content_creator', patterns: ['content','contenido','reels','posts','calendar','calendario'] },
+    { skill: 'programming',     patterns: ['.py','.js','.ts','.jsx','.tsx','.sql','.go','.rs','.java','.cpp'] },
 ];
 
 // ─────────────────────────────────────────────────────────────

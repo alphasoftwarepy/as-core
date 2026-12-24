@@ -108,8 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const opt = document.createElement('option');
                     opt.value = m.id;
                     const ctx = m.context_size ? ` · ${m.context_size} ctx` : '';
-                    const exp = m.experimental ? ' · experimental' : '';
-                    const prov = m.provider ? ` (${m.provider}${ctx}${exp})` : (exp ? ` (experimental)` : '');
+                    const prov = m.provider ? ` (${m.provider}${ctx})` : '';
                     opt.textContent = `${m.id}${prov}`;
                     sel.appendChild(opt);
                 });
@@ -122,8 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
     loadDynamicModelCatalog();
 
     // Settings
+    state.temperatureSource = 'preset';
     elements.temperatureSlider.addEventListener('input', (e) => {
         elements.tempValue.textContent = e.target.value;
+        state.temperatureSource = 'explicit';
     });
 
     let confirmedModel = elements.modelSelect?.value || elements.quickModelSelect?.value || 'chat';
@@ -246,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.temperatureSlider) {
                 elements.temperatureSlider.value = config.temp;
                 elements.tempValue.textContent = config.temp;
+                state.temperatureSource = 'preset';
             }
             if (elements.maxTokensInput) {
                 elements.maxTokensInput.value = config.tokens;
@@ -291,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.temperatureSlider) {
                 elements.temperatureSlider.value = config.temp;
                 elements.tempValue.textContent = config.temp;
+                state.temperatureSource = 'preset';
             }
             if (elements.maxTokensInput) {
                 elements.maxTokensInput.value = config.tokens;
@@ -379,6 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
             reasoning_effort: elements.effortSelect?.value || 'NORMAL',
             messages: state.chatHistory,
             temperature: parseFloat(elements.temperatureSlider.value),
+            temperature_source: state.temperatureSource || 'preset',
             max_tokens: parseInt(elements.maxTokensInput.value, 10),
             max_tokens_source: state.maxTokensSource || 'preset',
             stream: true
@@ -416,7 +420,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const trimmedText = (fullText || '').trim();
             if (trimmedText) {
-                contentNode.innerHTML = formatMarkdown(trimmedText);
+                const wasOpen = Boolean(contentNode.querySelector('.reasoning-block')?.open);
+                contentNode.innerHTML = renderAssistantMessage(trimmedText, { isOpen: wasOpen, cursor: false });
             } else if (!contentNode.innerHTML.trim() || contentNode.innerHTML === '<span class="typing-cursor"></span>') {
                 contentNode.innerHTML = '<span class="text-surface-400/60 text-sm italic">—</span>';
             }
@@ -558,7 +563,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                             }
 
-                            contentNode.innerHTML = formatMarkdown(fullText) + '<span class="typing-cursor"></span>';
+                            contentNode.innerHTML = renderAssistantMessage(fullText, {
+                                isOpen: Boolean(contentNode.querySelector('.reasoning-block')?.open),
+                                cursor: true,
+                            });
                             elements.messagesContainer.scrollTop = elements.messagesContainer.scrollHeight;
 
                         } catch (e) {
@@ -677,7 +685,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (msgId) content.id = msgId;
 
         if (text) {
-            content.innerHTML = formatMarkdown(text);
+            content.innerHTML = role === 'assistant'
+                ? renderAssistantMessage(text, { isOpen: false, cursor: false })
+                : formatMarkdown(text);
         }
 
         inner.appendChild(avatar);
@@ -704,34 +714,283 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ── Ultra-lightweight Markdown Formatter ──────────────────
-    function formatMarkdown(text) {
-        if (!text) return '';
-
-        // Escape HTML
-        let html = text
+    // ── Offline Safe LaTeX + Markdown + Collapsible Explanation ──
+    function escapeHtml(str) {
+        return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
+    }
 
-        // Code blocks: ```language\n code \n```
-        html = html.replace(/```([a-z0-9]*)\n([\s\S]*?)```/gi, (match, lang, code) => {
-            return `<pre><code class="language-${lang}">${code}</code></pre>`;
+    function readBracedArg(src, startIdx) {
+        if (src[startIdx] !== '{') return null;
+        let depth = 0;
+        for (let i = startIdx; i < src.length; i++) {
+            if (src[i] === '{') depth++;
+            else if (src[i] === '}') {
+                depth--;
+                if (depth === 0) {
+                    return { content: src.slice(startIdx + 1, i), end: i + 1 };
+                }
+            }
+        }
+        return null;
+    }
+
+    function renderLatexInner(raw) {
+        let s = escapeHtml(raw.trim());
+
+        // Balanced commands: \frac{a}{b}, \text{...}, \mathrm{...}, \mathbf{...}, \sqrt{...}
+        let guard = 0;
+        while (guard++ < 40) {
+            let changed = false;
+
+            const fracIdx = s.indexOf('\\frac{');
+            if (fracIdx !== -1) {
+                const num = readBracedArg(s, fracIdx + 5);
+                if (num && s[num.end] === '{') {
+                    const den = readBracedArg(s, num.end);
+                    if (den) {
+                        const repl = `<span class="math-frac"><span class="math-num">${renderLatexInner(num.content)}</span><span class="math-den">${renderLatexInner(den.content)}</span></span>`;
+                        s = s.slice(0, fracIdx) + repl + s.slice(den.end);
+                        changed = true;
+                        continue;
+                    }
+                }
+            }
+
+            const textMatch = s.match(/\\(text|mathrm|mathbf)\{/);
+            if (textMatch) {
+                const idx = textMatch.index;
+                const cmd = textMatch[1];
+                const arg = readBracedArg(s, idx + textMatch[0].length - 1);
+                if (arg) {
+                    const inner = cmd === 'mathbf'
+                        ? `<strong class="math-text">${arg.content}</strong>`
+                        : `<span class="math-text">${arg.content}</span>`;
+                    s = s.slice(0, idx) + inner + s.slice(arg.end);
+                    changed = true;
+                    continue;
+                }
+            }
+
+            const sqrtIdx = s.indexOf('\\sqrt{');
+            if (sqrtIdx !== -1) {
+                const arg = readBracedArg(s, sqrtIdx + 5);
+                if (arg) {
+                    const repl = `√(<span class="math-sqrt">${renderLatexInner(arg.content)}</span>)`;
+                    s = s.slice(0, sqrtIdx) + repl + s.slice(arg.end);
+                    changed = true;
+                    continue;
+                }
+            }
+
+            if (!changed) break;
+        }
+
+        // Common LaTeX symbols & Greek letters
+        const symbols = [
+            [/\\rightarrow|\\to(?![a-zA-Z])/g, '→'],
+            [/\\leftarrow/g, '←'],
+            [/\\leftrightarrow/g, '↔'],
+            [/\\Rightarrow/g, '⇒'],
+            [/\\neg|\\lnot/g, '¬'],
+            [/\\times/g, '×'],
+            [/\\cdot/g, '·'],
+            [/\\div/g, '÷'],
+            [/\\leq|\\le(?![a-zA-Z])/g, '≤'],
+            [/\\geq|\\ge(?![a-zA-Z])/g, '≥'],
+            [/\\neq|\\ne(?![a-zA-Z])/g, '≠'],
+            [/\\approx/g, '≈'],
+            [/\\pm/g, '±'],
+            [/\\sum/g, '∑'],
+            [/\\prod/g, '∏'],
+            [/\\infty/g, '∞'],
+            [/\\notin/g, '∉'],
+            [/\\in(?![a-zA-Z])/g, '∈'],
+            [/\\subset/g, '⊂'],
+            [/\\cup/g, '∪'],
+            [/\\cap/g, '∩'],
+            [/\\alpha/g, 'α'],
+            [/\\beta/g, 'β'],
+            [/\\gamma/g, 'γ'],
+            [/\\delta/g, 'δ'],
+            [/\\Delta/g, 'Δ'],
+            [/\\theta/g, 'θ'],
+            [/\\lambda/g, 'λ'],
+            [/\\mu/g, 'μ'],
+            [/\\pi/g, 'π'],
+            [/\\sigma/g, 'σ'],
+            [/\\Sigma/g, 'Σ'],
+            [/\\omega/g, 'ω'],
+            [/\\%/g, '%'],
+            [/\\\$/g, '$'],
+            [/\\(?:,|;|quad|qquad| )/g, ' '],
+            [/\\left|\\right/g, ''],
+        ];
+        for (const [re, rep] of symbols) {
+            s = s.replace(re, rep);
+        }
+
+        // Subscripts & superscripts (braced then single char)
+        s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+        s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+        s = s.replace(/\^([a-zA-Z0-9+\-]+)/g, '<sup>$1</sup>');
+        s = s.replace(/_([a-zA-Z0-9]+)/g, '<sub>$1</sub>');
+
+        return s;
+    }
+
+    function renderLatex(expr, displayMode = false) {
+        const rendered = renderLatexInner(expr);
+        return displayMode
+            ? `<div class="math-block">${rendered}</div>`
+            : `<span class="math-inline">${rendered}</span>`;
+    }
+
+    function formatMarkdown(text) {
+        if (!text) return '';
+
+        const placeholders = [];
+        const stash = (html) => {
+            const key = `\u0000PH${placeholders.length}\u0000`;
+            placeholders.push(html);
+            return key;
+        };
+
+        let src = String(text);
+
+        // 1. Protect fenced code blocks first
+        src = src.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (_, lang, code) => {
+            return stash(`<pre><code class="language-${escapeHtml(lang)}">${escapeHtml(code)}</code></pre>`);
         });
 
-        // Inline code: `code`
-        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        // 2. Protect inline code
+        src = src.replace(/`([^`\n]+)`/g, (_, code) => {
+            return stash(`<code>${escapeHtml(code)}</code>`);
+        });
 
-        // Bold: **text**
+        // 3. Protect block math: $$...$$ and \[...\]
+        src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => stash(renderLatex(expr, true)));
+        src = src.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => stash(renderLatex(expr, true)));
+
+        // 4. Protect inline math: \(...\) and $...$ (skip literal prices like $100 / $10M)
+        src = src.replace(/\\\(([\s\S]+?)\\\)/g, (_, expr) => stash(renderLatex(expr, false)));
+        src = src.replace(/\$([^\s$][^$\n]*?[^\s$]|[^\s$])\$/g, (match, expr) => {
+            // Skip plain currency-like snippets (e.g. "$100 y $200")
+            if (/^\d[\d.,]*[kKmMbB]?$/.test(expr.trim())) return match;
+            return stash(renderLatex(expr, false));
+        });
+
+        // 5. Escape remaining HTML safely
+        let html = escapeHtml(src);
+
+        // 6. Headings (### / ## / #)
+        html = html.replace(/^(#{1,3})\s+(.+)$/gm, (_, hashes, title) => {
+            return `<div class="md-heading md-h${hashes.length}">${title}</div>`;
+        });
+
+        // 7. Bold & italic
         html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/(^|[^\*])\*([^\s*][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
 
-        // Capability visual execution tag: ⚙️ **[Running capability.action...]**
-        html = html.replace(/⚙️\s*&lt;strong&gt;\[Running\s+([a-zA-Z0-9_\-\.]+)\.\.\.\]&lt;\/strong&gt;/g, '<div class="agent-tool-execution"><span class="tool-icon">⚙️</span> <span class="tool-name">Running $1</span></div>');
+        // 8. Bullet / numbered list lines
+        html = html.replace(/^(?:[-*•]|\d+\.)\s+(.+)$/gm, '<div class="md-list-item">• $1</div>');
 
-        // Line breaks
+        // 9. Capability visual execution tag
+        html = html.replace(
+            /⚙️\s*(?:&lt;strong&gt;|<strong>)\[Running\s+([a-zA-Z0-9_\-\.]+)\.\.\.\](?:&lt;\/strong&gt;|<\/strong>)/g,
+            '<div class="agent-tool-execution"><span class="tool-icon">⚙️</span> <span class="tool-name">Running $1</span></div>'
+        );
+
+        // 10. Line breaks (collapse extra breaks immediately after block elements)
         html = html.replace(/\n/g, '<br>');
+        html = html.replace(/(<\/div>)<br>/g, '$1');
+
+        // 11. Restore placeholders (math & code)
+        html = html.replace(/\u0000PH(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)] ?? '');
 
         return html;
+    }
+
+    // Presentation-only split: separates explicit user-facing explanatory section
+    // into a collapsible "Razonamiento" block without altering stored content
+    // and without touching any private/native thought channel.
+    function splitUserExplanation(text) {
+        if (!text) return { main: '', explanation: '' };
+        const src = String(text);
+
+        // Priority 1: Final-answer header after explanatory development
+        // Recognizes plain, bold, or heading forms of:
+        //   Respuesta:, Respuesta final:, Resultado:, Conclusión:
+        const answerRe = /(?:^|\n)[ \t]*(?:#{1,3}[ \t]+|\*\*)?(Respuesta(?:[ \t]+final)?|Resultado|Conclusi[oó]n)(?::?\*\*|\*\*:?|:)[ \t]*/gi;
+        let lastAnswerMatch = null;
+        let m;
+        while ((m = answerRe.exec(src)) !== null) {
+            lastAnswerMatch = m;
+        }
+        if (lastAnswerMatch) {
+            const rawBefore = src.slice(0, lastAnswerMatch.index).trim();
+            let after = src.slice(lastAnswerMatch.index + lastAnswerMatch[0].length).trim();
+
+            if (rawBefore && after) {
+                // Keep any trailing Verificación / Comprobación section inside Razonamiento
+                const verifRe = /\n{1,2}[ \t]*(?:#{1,3}[ \t]+|\*\*)?(Verificaci[oó]n|Comprobaci[oó]n)(?::?\*\*|\*\*:?|:)/i;
+                const vMatch = after.match(verifRe);
+                let trailingVerif = '';
+                if (vMatch && vMatch.index !== undefined) {
+                    trailingVerif = after.slice(vMatch.index).trim();
+                    after = after.slice(0, vMatch.index).trim();
+                }
+
+                // Strip generic filler intro lines from main if any accidentally precede the answer
+                const fillerLineRe = /^(?:aqu[ií]\s+(?:est[aá]|tienes)\s+la\s+soluci[oó]n(?:\s+al\s+problema)?|a\s+continuaci[oó]n\s+se\s+(?:muestra|presenta)\s+la\s+soluci[oó]n)[:.\s]*$/i;
+                const answerLines = after.split('\n');
+                while (answerLines.length > 1 && fillerLineRe.test(answerLines[0].trim())) {
+                    answerLines.shift();
+                }
+                const main = answerLines.join('\n').trim();
+
+                if (main) {
+                    const explanationParts = [rawBefore];
+                    if (trailingVerif) explanationParts.push(trailingVerif);
+                    return { main, explanation: explanationParts.join('\n\n') };
+                }
+            }
+        }
+
+        // Priority 2: Explicit explanation section after main answer
+        const markerRe = /\n{1,2}(?:(?:#{1,3}\s+)|\*\*)(Raz[oó]n|Razonamiento|An[aá]lisis|Explicaci[oó]n|Desarrollo|C[aá]lculo|Paso a paso|Justificaci[oó]n|Demostraci[oó]n)(?::?\*\*|\*\*:?|:?)\s*\n?/i;
+        const match = src.match(markerRe);
+        if (!match || match.index === undefined) {
+            return { main: src, explanation: '' };
+        }
+        const main = src.slice(0, match.index).trim();
+        const explanation = src.slice(match.index).trim();
+        if (!main || !explanation) {
+            return { main: src, explanation: '' };
+        }
+        return { main, explanation };
+    }
+
+    function renderAssistantMessage(text, opts = {}) {
+        const { isOpen = false, cursor = false } = opts;
+        const cursorHtml = cursor ? '<span class="typing-cursor"></span>' : '';
+        if (!text) return cursorHtml;
+
+        const { main, explanation } = splitUserExplanation(text);
+        if (!explanation) {
+            return formatMarkdown(main) + cursorHtml;
+        }
+        const openAttr = isOpen ? ' open' : '';
+        return (
+            `<div class="response-main">${formatMarkdown(main)}</div>` +
+            `<details class="reasoning-block"${openAttr}>` +
+                `<summary class="reasoning-summary">Razonamiento</summary>` +
+                `<div class="reasoning-body">${formatMarkdown(explanation)}</div>` +
+            `</details>` +
+            cursorHtml
+        );
     }
 
     // ── Telemetry Polling ─────────────────────────────────────
