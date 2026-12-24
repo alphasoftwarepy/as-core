@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import List, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -44,30 +45,68 @@ class BM25Index:
     For larger corpora, persist and incrementally update.
     """
 
+    @staticmethod
+    def _tokenize(text: str) -> List[str]:
+        return re.findall(r"[a-z0-9áéíóúüñ]+(?:[./-][a-z0-9áéíóúüñ]+)*", (text or "").lower())
+
     def __init__(self, chunks: List[RAGDocumentChunk]):
         from rank_bm25 import BM25Okapi
 
         self._chunks = chunks
-        corpus = [c.text.lower().split() for c in chunks]
+        corpus = [self._tokenize(c.text) for c in chunks]
         self._bm25 = BM25Okapi(corpus) if corpus else None
 
-    def search(self, query: str, k: int = 5) -> List[Tuple[str, float]]:
-        """Returns [(chunk_id, normalized_score), ...] top-k."""
+    def search(self, query: str, k: int = 5, min_raw_score: float = 1.5, min_term_matches: int = 2) -> List[Tuple[str, float]]:
+        """Returns [(chunk_id, normalized_score), ...] top-k passing relevance guards."""
         if not self._bm25 or not self._chunks:
             return []
 
-        tokens = query.lower().split()
+        tokens = self._tokenize(query)
+        if not tokens:
+            return []
         raw_scores = self._bm25.get_scores(tokens)
+        content_tokens = {
+            t for t in tokens
+            if len(t) >= 3 and t not in {
+                "que", "qué", "los", "las", "del", "una", "uno", "unos", "unas",
+                "con", "por", "para", "como", "cómo", "cual", "cuál", "cuáles",
+                "cuales", "donde", "dónde", "cuando", "cuándo", "cuanto", "cuánto",
+                "cuantos", "cuántos", "cuantas", "cuántas", "quien", "quién",
+                "está", "esta", "este", "estos", "estas", "son", "fue", "fueron",
+                "ser", "hay", "tiene", "tienen", "puede", "pueden", "sobre",
+                "entre", "hacia", "desde", "hasta", "todo", "todos", "toda",
+                "todas", "muy", "mas", "más", "sin", "pero", "año", "años",
+                "the", "and", "for", "with", "from", "that", "this", "what",
+                "which", "when", "where", "how", "are", "was", "were",
+            }
+        }
 
-        # Normalize to [0, 1]
-        max_score = max(raw_scores) if max(raw_scores) > 0 else 1.0
+        max_score = float(max(raw_scores)) if len(raw_scores) else 0.0
+        if max_score <= 0.0:
+            # S2.1: Never fabricate 1.0 when BM25 gave zero score; only preserve a genuine
+            # single-chunk document where IDF collapses to 0 but content terms match.
+            if len(self._chunks) == 1 and content_tokens:
+                chunk_terms = set(self._tokenize(self._chunks[0].text))
+                if len(content_tokens & chunk_terms) >= min_term_matches:
+                    return [(self._chunks[0].id, 1.0)]
+            return []
+
         norm_scores = raw_scores / max_score
 
         indexed = sorted(
             enumerate(norm_scores), key=lambda x: x[1], reverse=True
         )[:k]
 
-        return [(self._chunks[i].id, float(s)) for i, s in indexed if s > 0]
+        results: List[Tuple[str, float]] = []
+        for i, s in indexed:
+            raw_i = float(raw_scores[i])
+            if raw_i <= 0.0:
+                continue
+            chunk_terms = set(self._tokenize(self._chunks[i].text))
+            term_hits = len(content_tokens & chunk_terms)
+            if raw_i >= min_raw_score or term_hits >= min_term_matches:
+                results.append((self._chunks[i].id, float(s)))
+        return results
 
 
 # ── Base Pipeline ──────────────────────────────────────────────
@@ -250,10 +289,13 @@ class BaseRAGPipeline:
         # ─ Fuse scores ─
         all_ids = set(semantic_hits) | set(keyword_hits)
         fused: dict[str, float] = {}
+        min_fused_score = float(getattr(settings, "rag_min_fused_score", 0.25))
         for cid in all_ids:
             sem = semantic_hits.get(cid, 0.0)
             kw = keyword_hits.get(cid, 0.0)
-            fused[cid] = alpha * sem + (1 - alpha) * kw
+            score = alpha * sem + (1 - alpha) * kw
+            if score >= min_fused_score:
+                fused[cid] = score
 
         # Top-k by fused score
         top_ids = sorted(fused, key=lambda x: fused[x], reverse=True)[:k]
@@ -339,7 +381,17 @@ class BaseRAGPipeline:
         doc_count = 0
         if session_id:
             from api.rag_models import RAGDocument
-            doc_count = db.query(RAGDocument).filter(RAGDocument.session_id == session_id).count()
+            from api.project_models import ProjectChat, ProjectDocument
+            chat_proj = db.query(ProjectChat).filter(ProjectChat.session_id == session_id).first()
+            if chat_proj:
+                proj_doc_ids_query = db.query(ProjectDocument.document_id).filter(
+                    ProjectDocument.project_id == chat_proj.project_id
+                )
+                doc_count = db.query(RAGDocument).filter(
+                    (RAGDocument.session_id == session_id) | RAGDocument.id.in_(proj_doc_ids_query)
+                ).count()
+            else:
+                doc_count = db.query(RAGDocument).filter(RAGDocument.session_id == session_id).count()
 
         if not chunks:
             logger.info(

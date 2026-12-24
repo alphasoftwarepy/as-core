@@ -160,6 +160,10 @@ class Settings(BaseSettings):
         default=0.7,
         description="Weight for semantic vs keyword in hybrid (1.0 = pure semantic)",
     )
+    rag_min_fused_score: float = Field(
+        default=0.25,
+        description="Minimum fused hybrid score required for a RAG chunk to be retained",
+    )
     rag_session_candidate_pool: int = Field(
         default=250,
         description="FAISS candidate pool limit before filtering by session documents",

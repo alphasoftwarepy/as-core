@@ -14,7 +14,7 @@ def _make_provider():
     fake_conv.__enter__ = MagicMock(return_value=fake_conv)
     fake_conv.__exit__ = MagicMock(return_value=False)
     fake_conv.send_message.return_value = "Proyecto Alfa"
-    fake_conv.send_message_async.return_value = iter(["Proyecto Alfa"])
+    fake_conv.send_message_stream.return_value = iter(["Proyecto Alfa"])
     fake_engine = MagicMock()
     fake_engine.create_conversation.return_value = fake_conv
     p._engine = fake_engine

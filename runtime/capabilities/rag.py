@@ -51,10 +51,72 @@ class RAGCapability(BaseCapability):
             scopes=self.scopes
         )
 
-    async def execute(self, action: str, params: dict) -> dict:
-        return {
-            "success": True,
-            "capability": self.id,
-            "action": action,
-            "output": f"[Placeholder: {self.name} executed action '{action}' with params: {params}]"
-        }
+    async def execute(self, action: str, params: dict, context: dict | None = None) -> dict:
+        if action != "retrieve":
+            return {
+                "success": False,
+                "capability": self.id,
+                "action": action,
+                "output": f"[Error: Action '{action}' is not supported by RAGCapability. Supported: retrieve]",
+            }
+        params = params if isinstance(params, dict) else {}
+        query = str(params.get("query") or "").strip()
+        if not query:
+            return {
+                "success": False,
+                "capability": self.id,
+                "action": action,
+                "output": "[Error: Missing required parameter 'query']",
+            }
+        ctx = context or {}
+        session_id = params.get("session_id") or ctx.get("session_id")
+        if not session_id:
+            return {
+                "success": False,
+                "capability": self.id,
+                "action": action,
+                "output": "[Error: Missing required 'session_id' for isolated RAG retrieval]",
+            }
+        app_state = ctx.get("app_state")
+        rag_service = getattr(app_state, "rag_service", None) if app_state is not None else None
+        if rag_service is None:
+            return {
+                "success": False,
+                "capability": self.id,
+                "action": action,
+                "output": "[Error: RAG service is not initialized]",
+            }
+        db = ctx.get("db")
+        owns_db = False
+        try:
+            if db is None:
+                from api.database import get_session
+                db = get_session()
+                owns_db = True
+            top_k = params.get("top_k")
+            if top_k is not None:
+                top_k = max(1, min(12, int(top_k)))
+            result = rag_service.build_context(
+                query=query,
+                db=db,
+                mode=str(params.get("mode") or "normal"),
+                pipeline=str(params.get("pipeline") or "chat"),
+                top_k=top_k,
+                session_id=str(session_id),
+            )
+            return {
+                "success": True,
+                "capability": self.id,
+                "action": action,
+                "output": result or "[No relevant documents found in this session/project]",
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "capability": self.id,
+                "action": action,
+                "output": f"[Error: RAG retrieval failed: {e}]",
+            }
+        finally:
+            if owns_db and db is not None:
+                db.close()

@@ -200,15 +200,19 @@ class EngineManager:
         model_type: str = "general",
         estimated_vram_mb: int = 1500,
         provider_id: Optional[str] = None,
+        context_size: Optional[int] = None,
     ) -> None:
         """Register a model configuration.
         Does NOT load the model — loading is lazy."""
-        self._model_configs[model_id] = {
+        entry = {
             "path": model_path,
             "type": model_type,
             "estimated_vram_mb": estimated_vram_mb,
             "provider_id": provider_id,
         }
+        if context_size is not None:
+            entry["context_size"] = context_size
+        self._model_configs[model_id] = entry
         logger.info(f"Model registered: {model_id} (type={model_type})")
 
     def get_physical_identity(self, model_id: str) -> str:
@@ -442,6 +446,8 @@ class EngineManager:
                 pending_budget = budget
 
             # 5. Load the target model with explicit failure state protection
+            if pending_budget is not None and hasattr(provider, "set_resolved_context_size"):
+                provider.set_resolved_context_size(model_id, int(pending_budget.effective_context_budget))
             logger.info(f"[MODEL-LOAD] Ensuring model is loaded: {model_id} (physical: {target_physical_id})")
             try:
                 await provider.load_model(model_id, config["path"])

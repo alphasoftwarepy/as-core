@@ -156,6 +156,7 @@ async def lifespan(app: FastAPI):
             model_type=cfg.get("type", "general"),
             estimated_vram_mb=cfg.get("estimated_vram_mb", 1500),
             provider_id=cfg.get("provider"),
+            context_size=cfg.get("context_size"),
         )
 
     # 7. Create smart router

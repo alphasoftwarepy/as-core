@@ -99,13 +99,6 @@ async def chat_completions(
     if not engine:
         raise HTTPException(status_code=503, detail="Inference engine not ready")
 
-    # ── Language Detection & Root Prompt Localization ─────────────
-    # Heuristically detect if user query is Spanish (FIX 1 & 2)
-    spanish_indicators = {"el", "la", "los", "las", "es", "que", "en", "un", "una", "del", "al", "como", "con", "por", "para", "mi", "mis", "de", "no", "cual"}
-    msg_words = set(user_message.lower().split())
-    is_spanish = len(msg_words & spanish_indicators) >= 2 or any(c in user_message for c in ["¿", "á", "é", "í", "ó", "ú", "ñ"])
-    lang = "ES" if is_spanish else "EN"
-
     session_id = request.headers.get("X-Session-Id", "default_session")
 
     # Persist user message in chat history
@@ -188,21 +181,21 @@ async def chat_completions(
     skill_id = request.headers.get("X-Skill")
     skill_service = getattr(request.app.state, "skill_service", None)
 
-
-    # ── Root Prompt Resolution via Prompt Family ──────────────────
-    from runtime.coordinator.prompts import resolve_root_prompt
-    prompt_family = None
-    if skill_id and skill_service:
-        manifest = skill_service.get_skill_manifest(skill_id)
-        if manifest:
-            prompt_family = manifest.prompt_family
-
-    if model_id == "code" or skill_id == "programming":
-        prompt_family = "SOFTWARE_PROMPT"
-
-    root_prompt = resolve_root_prompt(lang, prompt_family)
-
-    system_prompt = root_prompt
+    # ── Single Effective Output Budget Resolution (S1.1) ──────────
+    default_max_tokens = int(getattr(settings, "max_tokens", 1024) or 1024)
+    model_cfg = settings.models.get(model_id, {}) if settings and hasattr(settings, "models") else {}
+    model_max_output = model_cfg.get("max_output_tokens") or model_cfg.get("context_size")
+    out_src_raw = getattr(body, "max_tokens_source", None)
+    if out_src_raw == "explicit" and "max_tokens" in body.model_fields_set and body.max_tokens is not None:
+        resolved_max_tokens = int(body.max_tokens)
+    elif model_max_output:
+        resolved_max_tokens = int(model_max_output)
+    elif "max_tokens" in body.model_fields_set and body.max_tokens is not None:
+        resolved_max_tokens = int(body.max_tokens)
+    else:
+        resolved_max_tokens = default_max_tokens
+    if model_max_output and resolved_max_tokens > int(model_max_output):
+        resolved_max_tokens = int(model_max_output)
 
     # ── Runtime Contract (Subfase 1A / Continuity) ──────────────
     import time
@@ -254,8 +247,8 @@ async def chat_completions(
             logger.warning(f"Failed to instantiate GraphQueryEngine (degrading to RAG-only): {gp_err}")
             graph_provider = None
 
-        # Stage 2: Derive dynamic input_token_budget for PureCoordinator from active model budget
-        _hint_model_cfg = settings.models.get(model_id, {}) if settings and hasattr(settings, "models") else {}
+        # S1.1: Derive dynamic input_token_budget using the exact same resolved_max_tokens
+        # that ContextBudgetManager.allocate() will enforce (eliminates E2B/E4B budget drift).
         _hint_ctx = (
             engine.get_effective_context(model_id)
             if engine is not None and hasattr(engine, "get_effective_context")
@@ -263,16 +256,11 @@ async def chat_completions(
         )
         if _hint_ctx is None:
             _hint_ctx = int(
-                _hint_model_cfg.get("context_size")
+                model_cfg.get("context_size")
                 or getattr(settings, "max_context_length", 2048)
                 or 2048
             )
-        _hint_req_out = (
-            int(body.max_tokens)
-            if ("max_tokens" in body.model_fields_set and body.max_tokens is not None)
-            else int(getattr(settings, "max_tokens", 1024) or 1024)
-        )
-        _hint_safe_out = max(1, min(_hint_req_out, max(1, _hint_ctx // 2)))
+        _hint_safe_out = max(1, min(resolved_max_tokens, max(1, _hint_ctx // 2)))
         _hint_input_budget = max(0, _hint_ctx - _hint_safe_out)
 
         manifest = pure_coord.assemble(
@@ -290,8 +278,17 @@ async def chat_completions(
         logger.info(f"[HARDENING-MANIFEST] PureCoordinator compiled: {manifest.model_dump_json(exclude={'system_prompt_snapshot'})}")
     except Exception as assemble_err:
         logger.error(f"PureCoordinator.assemble failed (degrading): {assemble_err}", exc_info=True)
-        # Fallback to a basic prompt if it fails completely
-        system_prompt = root_prompt
+        # Fallback to a neutral root prompt resolved via canonical helper only on coordinator failure
+        from runtime.coordinator.prompts import resolve_root_prompt
+        _fb_lang = getattr(snapshot, "last_language", None) or "ES"
+        _fb_family = None
+        if skill_id and skill_service:
+            _fb_manifest = skill_service.get_skill_manifest(skill_id)
+            if _fb_manifest:
+                _fb_family = _fb_manifest.prompt_family
+        if model_id == "code" or skill_id == "programming":
+            _fb_family = "SOFTWARE_PROMPT"
+        system_prompt = resolve_root_prompt(_fb_lang, _fb_family)
         resolved_skill = skill_id
         from runtime.coordinator.models import WorkflowState, ContextManifest
         manifest = ContextManifest(
@@ -320,7 +317,6 @@ async def chat_completions(
     )
 
     # Semantic parameter presets (Backend Parameter Ownership)
-    default_max_tokens = int(getattr(settings, "max_tokens", 1024) or 1024)
     PRESETS = {
         "PRECISE": {"temperature": 0.1, "top_k": 10, "top_p": 0.9, "max_tokens": default_max_tokens},
         "BALANCED": {"temperature": 0.5, "top_k": 40, "top_p": 0.95, "max_tokens": default_max_tokens},
@@ -361,16 +357,12 @@ async def chat_completions(
         f"-> preset_name={preset_name}"
     )
 
-    # Apply preset parameters; respect explicit valid client max_tokens (do not silently overwrite)
-    temp = preset["temperature"]
-    model_cfg = settings.models.get(model_id, {}) if settings and hasattr(settings, "models") else {}
-    model_max_output = model_cfg.get("max_output_tokens") or model_cfg.get("context_size")
-    if "max_tokens" in body.model_fields_set and body.max_tokens is not None:
-        max_tokens = body.max_tokens
+    # Apply preset parameters; honor explicit client temperature; reuse single resolved_max_tokens (S1.1)
+    if getattr(body, "temperature_source", None) == "explicit":
+        temp = float(body.temperature)
     else:
-        max_tokens = preset["max_tokens"]
-    if model_max_output and max_tokens > model_max_output:
-        max_tokens = model_max_output
+        temp = preset["temperature"]
+    max_tokens = resolved_max_tokens
     top_k = preset["top_k"]
     top_p = preset["top_p"]
 
@@ -506,61 +498,65 @@ async def chat_completions(
             },
         )
 
-    # Non-leased fallback (non-streaming, capability-gate agent loop, or legacy tests)
-    resolved_ctx = (
-        engine.get_effective_context(model_id)
-        if engine is not None and hasattr(engine, "get_effective_context")
-        else None
-    )
-    if resolved_ctx is not None:
-        effective_ctx = int(resolved_ctx)
-        ctx_source = "resource_budget"
-    elif model_cfg.get("context_size"):
-        effective_ctx = int(model_cfg["context_size"])
-        ctx_source = "model_config"
-    else:
-        effective_ctx = int(getattr(settings, "max_context_length", 2048) or 2048)
-        ctx_source = "settings_default"
-
-    budget_res, inference_request = _build_budgeted_request(
-        effective_ctx=effective_ctx,
-        ctx_source=ctx_source,
-        provider_name=model_cfg.get("provider", "unknown"),
-    )
-    if budget_res is None:
-        if body.stream:
-            async def _invalid_out_stream():
-                yield InferenceResult(text=str(inference_request), finish_reason="error", model_id=model_id)
-            return StreamingResponse(
-                stream_inference_results(_invalid_out_stream(), model_id, request_id),
-                media_type="text/event-stream",
-                headers={
-                    "Cache-Control": "no-cache",
-                    "Connection": "keep-alive",
-                    "X-Accel-Buffering": "no",
-                    "X-Request-ID": request_id,
-                },
-            )
-        raise HTTPException(status_code=400, detail=str(inference_request))
-    if not budget_res.fits or inference_request is None:
-        err_text = (
-            f"The request exceeds the model's context limit ({budget_res.reason}). "
-            "Please shorten the message or start a new chat."
+    # S1.2: Allocate once — only pre-allocate when engine lacks execution_lease
+    _has_execution_lease = engine is not None and hasattr(engine, "execution_lease")
+    _reas_vis = str(getattr(settings, "_config", {}).get("reasoning_visibility", "off") or "off")
+    inference_request = None
+    if not _has_execution_lease:
+        resolved_ctx = (
+            engine.get_effective_context(model_id)
+            if engine is not None and hasattr(engine, "get_effective_context")
+            else None
         )
-        if body.stream:
-            async def _overflow_stream():
-                yield InferenceResult(text=err_text, finish_reason="error", model_id=model_id)
-            return StreamingResponse(
-                stream_inference_results(_overflow_stream(), model_id, request_id),
-                media_type="text/event-stream",
-                headers={
-                    "Cache-Control": "no-cache",
-                    "Connection": "keep-alive",
-                    "X-Accel-Buffering": "no",
-                    "X-Request-ID": request_id,
-                },
+        if resolved_ctx is not None:
+            effective_ctx = int(resolved_ctx)
+            ctx_source = "resource_budget"
+        elif model_cfg.get("context_size"):
+            effective_ctx = int(model_cfg["context_size"])
+            ctx_source = "model_config"
+        else:
+            effective_ctx = int(getattr(settings, "max_context_length", 2048) or 2048)
+            ctx_source = "settings_default"
+
+        budget_res, inference_request = _build_budgeted_request(
+            effective_ctx=effective_ctx,
+            ctx_source=ctx_source,
+            provider_name=model_cfg.get("provider", "unknown"),
+        )
+        if budget_res is None:
+            if body.stream:
+                async def _invalid_out_stream():
+                    yield InferenceResult(text=str(inference_request), finish_reason="error", model_id=model_id)
+                return StreamingResponse(
+                    stream_inference_results(_invalid_out_stream(), model_id, request_id, reasoning_visibility=_reas_vis),
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "X-Accel-Buffering": "no",
+                        "X-Request-ID": request_id,
+                    },
+                )
+            raise HTTPException(status_code=400, detail=str(inference_request))
+        if not budget_res.fits or inference_request is None:
+            err_text = (
+                f"The request exceeds the model's context limit ({budget_res.reason}). "
+                "Please shorten the message or start a new chat."
             )
-        raise HTTPException(status_code=400, detail=err_text)
+            if body.stream:
+                async def _overflow_stream():
+                    yield InferenceResult(text=err_text, finish_reason="error", model_id=model_id)
+                return StreamingResponse(
+                    stream_inference_results(_overflow_stream(), model_id, request_id, reasoning_visibility=_reas_vis),
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "X-Accel-Buffering": "no",
+                        "X-Request-ID": request_id,
+                    },
+                )
+            raise HTTPException(status_code=400, detail=err_text)
 
     from runtime.coordinator.agent import AgentControlRunner
     agent_runner = AgentControlRunner(engine)
@@ -574,7 +570,7 @@ async def chat_completions(
             except Exception as mut_err:
                 logger.warning(f"Failed to apply state mutations in streaming flow: {mut_err}")
 
-        if engine is not None and hasattr(engine, "execution_lease"):
+        if _has_execution_lease:
             async def _leased_agent_stream():
                 try:
                     async with engine.execution_lease(model_id) as (provider, snap):
@@ -607,7 +603,9 @@ async def chat_completions(
                     yield InferenceResult(text=str(lease_err), finish_reason="error", model_id=model_id)
 
             return StreamingResponse(
-                stream_inference_results(_leased_agent_stream(), model_id, request_id, session_id, db),
+                stream_inference_results(
+                    _leased_agent_stream(), model_id, request_id, session_id, db, reasoning_visibility=_reas_vis
+                ),
                 media_type="text/event-stream",
                 headers={
                     "Cache-Control": "no-cache",
@@ -739,7 +737,6 @@ async def list_models(request: Request):
             provider=cfg.get("provider"),
             context_size=cfg.get("context_size"),
             supports_thinking=supports_thinking,
-            experimental=bool(cfg.get("experimental") or cfg.get("type") == "moe_experimental"),
             declared_capabilities=caps,
             measured_metrics=measured,
         )

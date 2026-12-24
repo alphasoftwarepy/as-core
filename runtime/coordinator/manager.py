@@ -177,6 +177,39 @@ def _is_trivial_turn(text: str) -> bool:
     return cleaned in _TRIVIAL_TURNS
 
 
+def _trim_preserving_units(text: str, max_chars: int) -> str:
+    """Trim optional context without cutting lines, tables, or JSON blocks mid-structure."""
+    if not text or max_chars <= 0:
+        return ""
+    if len(text) <= max_chars:
+        return text
+    # Prefer dropping trailing paragraph blocks first
+    paragraphs = text.split("\n\n")
+    kept_paras: List[str] = []
+    used = 0
+    for p in paragraphs:
+        sep = 2 if kept_paras else 0
+        if used + sep + len(p) <= max_chars:
+            kept_paras.append(p)
+            used += sep + len(p)
+        else:
+            break
+    if kept_paras:
+        return "\n\n".join(kept_paras).strip()
+    # Fall back to whole-line boundary within the first block
+    lines = text.splitlines()
+    kept_lines: List[str] = []
+    used = 0
+    for ln in lines:
+        sep = 1 if kept_lines else 0
+        if used + sep + len(ln) <= max_chars:
+            kept_lines.append(ln)
+            used += sep + len(ln)
+        else:
+            break
+    return "\n".join(kept_lines).strip()
+
+
 class PureCoordinator:
     def __init__(self):
         pass
@@ -341,7 +374,17 @@ class PureCoordinator:
             documents = 0
             try:
                 from api.rag_models import RAGDocument
-                documents = db.query(RAGDocument).filter(RAGDocument.session_id == contract.session_id).count()
+                from api.project_models import ProjectChat, ProjectDocument
+                chat_proj = db.query(ProjectChat).filter(ProjectChat.session_id == contract.session_id).first()
+                if chat_proj:
+                    proj_doc_ids_query = db.query(ProjectDocument.document_id).filter(
+                        ProjectDocument.project_id == chat_proj.project_id
+                    )
+                    documents = db.query(RAGDocument).filter(
+                        (RAGDocument.session_id == contract.session_id) | RAGDocument.id.in_(proj_doc_ids_query)
+                    ).count()
+                else:
+                    documents = db.query(RAGDocument).filter(RAGDocument.session_id == contract.session_id).count()
             except Exception:
                 pass
 
@@ -436,14 +479,18 @@ class PureCoordinator:
                 if dynamic_budget_active:
                     rem = _remaining_opt_chars()
                     if rem > 0:
-                        memory_block = memory_block[:rem]
-                        system_prompt = f"{system_prompt}\n\n{memory_block}"
+                        memory_block = _trim_preserving_units(memory_block, rem)
+                        if memory_block:
+                            system_prompt = f"{system_prompt}\n\n{memory_block}"
                 else:
                     system_prompt = f"{system_prompt}\n\n{memory_block}"
             
             from api.memory_models import MemoryVariable, MemoryTask, MemoryObservation
             try:
-                memory_vars_cnt = db.query(MemoryVariable).filter_by(session_id=contract.session_id).count()
+                memory_vars_cnt = db.query(MemoryVariable).filter(
+                    MemoryVariable.session_id == contract.session_id,
+                    ~MemoryVariable.key.startswith("wf_"),
+                ).count()
                 memory_tasks_cnt = db.query(MemoryTask).filter_by(session_id=contract.session_id).count()
                 memory_obs_cnt = db.query(MemoryObservation).filter_by(session_id=contract.session_id).count()
             except Exception:
@@ -451,8 +498,14 @@ class PureCoordinator:
 
         # 10. Inject RAG Context
         if rag_service and enable_rag and not trivial_turn and (not dynamic_budget_active or _remaining_opt_chars() > 0):
-            mode = "thinking" if contract.model_id == "reasoning" else ("code" if contract.model_id == "code" else "normal")
-            pipeline = "code" if contract.model_id == "code" else "chat"
+            # S2.5: Derive RAG depth/pipeline from cognitive profile and reasoning_effort, not physical model_id
+            if resolved_profile == PROFILE_REASONING or _effort == "HIGH":
+                mode = "thinking"
+            elif resolved_profile == PROFILE_CODE:
+                mode = "code"
+            else:
+                mode = "normal"
+            pipeline = "code" if resolved_profile == PROFILE_CODE else "chat"
             try:
                 context = rag_service.build_context(
                     query=rag_query,
@@ -465,8 +518,9 @@ class PureCoordinator:
                     if dynamic_budget_active:
                         rem = _remaining_opt_chars()
                         if rem > 0:
-                            context = context[:rem]
-                            system_prompt = f"{system_prompt}\n\n{context}"
+                            context = _trim_preserving_units(context, rem)
+                            if context:
+                                system_prompt = f"{system_prompt}\n\n{context}"
                     else:
                         system_prompt = f"{system_prompt}\n\n{context}"
             except Exception:

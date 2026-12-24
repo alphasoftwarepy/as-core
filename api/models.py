@@ -71,6 +71,10 @@ class ChatCompletionRequest(BaseModel):
         description="Conversation messages",
     )
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    temperature_source: Optional[str] = Field(
+        default=None,
+        description="Origin of temperature: 'preset' | 'explicit' | None (legacy)",
+    )
     max_tokens: int = Field(default=1024, ge=1, le=8192)
     max_tokens_source: Optional[str] = Field(
         default=None,
@@ -181,7 +185,6 @@ class ModelInfo(BaseModel):
     provider: Optional[str] = None
     context_size: Optional[int] = None
     supports_thinking: bool = False
-    experimental: bool = False
     declared_capabilities: list[str] = Field(default_factory=list)
     measured_metrics: Optional[dict[str, Any]] = None
 

@@ -81,19 +81,20 @@ async def upload_rag_document(
     db = _require_db(db)
     rag_service = _get_rag_service(request)
 
-    # Validate extension
-    suffix = Path(file.filename).suffix.lower().lstrip(".")
-    if not suffix:
+    # Validate extension and sanitize filename (prevent path traversal)
+    safe_filename = Path(file.filename or "").name
+    suffix = Path(safe_filename).suffix.lower().lstrip(".")
+    if not safe_filename or not suffix:
         raise HTTPException(status_code=400, detail="Cannot determine file type.")
 
     # Save to disk
     _UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-    file_path = _UPLOADS_DIR / file.filename
+    file_path = _UPLOADS_DIR / safe_filename
     content = await file.read()
     file_path.write_bytes(content)
 
     logger.info(
-        f"[RAG-UPLOAD] file={file.filename!r} | "
+        f"[RAG-UPLOAD] file={safe_filename!r} | "
         f"size_bytes={len(content)} | pipeline={pipeline} | session_id={session_id}"
     )
 
@@ -103,7 +104,7 @@ async def upload_rag_document(
             from api.document_parser import ParsedDocument
             text_md = content.decode("utf-8", errors="replace")
             parsed = ParsedDocument(
-                filename=file.filename,
+                filename=safe_filename,
                 file_type="md",
                 text=text_md,
                 char_count=len(text_md),
@@ -276,7 +277,11 @@ def delete_all_rag_documents(db: Optional[Session] = Depends(get_db)):
     except Exception as e:
         logger.warning(f"Could not delete physical files: {e}")
 
-    # Delete all documents from SQLite (cascade deletes chunks)
+    # Delete all documents from SQLite (cascade deletes chunks) and clean project_documents links
+    from api.project_models import ProjectDocument
+    deleted_doc_ids = [doc.id for doc in docs]
+    if deleted_doc_ids:
+        db.query(ProjectDocument).filter(ProjectDocument.document_id.in_(deleted_doc_ids)).delete(synchronize_session=False)
     for doc in docs:
         db.delete(doc)
     db.commit()
@@ -327,7 +332,9 @@ def delete_rag_document(
     except Exception as e:
         logger.warning(f"Could not delete physical file: {e}")
 
-    # Delete from SQLite (cascade deletes chunks)
+    # Delete from SQLite (cascade deletes chunks) and clean project_documents link
+    from api.project_models import ProjectDocument
+    db.query(ProjectDocument).filter(ProjectDocument.document_id == doc_id).delete(synchronize_session=False)
     db.delete(doc)
     db.commit()
 
@@ -349,6 +356,7 @@ def retrieve_chunks(
     query: str,
     top_k: int = 5,
     pipeline: str = "chat",
+    session_id: Optional[str] = None,
     db: Optional[Session] = Depends(get_db),
 ):
     """
@@ -358,7 +366,9 @@ def retrieve_chunks(
     db = _require_db(db)
     rag_service = _get_rag_service(request)
 
-    chunks = rag_service.retrieve(query, db, top_k=top_k, pipeline=pipeline)
+    chunks = rag_service.retrieve(
+        query, db, top_k=top_k, pipeline=pipeline, session_id=session_id
+    )
 
     return {
         "query": query,
@@ -389,6 +399,7 @@ def build_context_preview(
     mode: str = "normal",     # normal | thinking | code
     pipeline: str = "chat",
     top_k: int = 5,
+    session_id: Optional[str] = None,
     db: Optional[Session] = Depends(get_db),
 ):
     """
@@ -404,6 +415,7 @@ def build_context_preview(
         mode=mode,
         pipeline=pipeline,
         top_k=top_k,
+        session_id=session_id,
     )
 
     return {

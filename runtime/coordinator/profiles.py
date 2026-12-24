@@ -70,7 +70,7 @@ def resolve_cognitive_profile(
         user_message: Optional user message text to detect programming constructs when AUTO.
 
     Returns:
-        One of: 'BALANCED', 'CREATIVE', 'CODE'  (never 'AUTO' — AUTO is resolved away).
+        One of: 'BALANCED', 'CREATIVE', 'CODE', 'REASONING' (never 'AUTO' — AUTO is resolved away).
     """
     # Level 1: Explicit override (non-AUTO wins immediately)
     if explicit_override and explicit_override != PROFILE_AUTO:
@@ -88,7 +88,7 @@ def resolve_cognitive_profile(
         msg_trimmed = user_message.strip()
         if (
             msg_trimmed.startswith(("def ", "class ", "async def ", "function ", "import ", "const ", "let ", "var "))
-            or "def calculate_total" in msg_trimmed
+            or any(line.lstrip().startswith(("def ", "async def ", "class ", "function ")) for line in msg_trimmed.splitlines())
         ):
             return PROFILE_CODE
 

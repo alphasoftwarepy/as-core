@@ -128,6 +128,14 @@ class AgentControlRunner:
             }
 
         try:
+            import inspect
+            sig = inspect.signature(cap.execute)
+            if "context" in sig.parameters:
+                return await cap.execute(
+                    action,
+                    params,
+                    context={"app_state": app_state, "session_id": session_id, "db": db},
+                )
             return await cap.execute(action, params)
         except Exception as e:
             logger.error(f"Error executing capability {capability_id}: {e}", exc_info=True)
@@ -150,6 +158,19 @@ class AgentControlRunner:
             return system_msgs + last_msgs
         return messages
 
+    def _build_structured_messages(self, messages: List[ChatMessage]) -> List[dict]:
+        """Build provider-safe structured messages preserving tool outputs as user context."""
+        out: List[dict] = []
+        for m in messages:
+            if m.content is None:
+                continue
+            if m.role in ("system", "user", "assistant"):
+                out.append({"role": m.role, "content": m.content})
+            elif m.role == "tool":
+                label = m.name or "capability"
+                out.append({"role": "user", "content": f"[TOOL OUTPUT ({label})]:\n{m.content}"})
+        return out
+
     async def run_inference_loop(
         self,
         db: Session,
@@ -164,6 +185,8 @@ class AgentControlRunner:
         step = 0
         current_request = inference_request
         assistant_content = ""
+        total_prompt_tokens = 0
+        total_completion_tokens = 0
         
         while step < MAX_AGENT_STEPS:
             step += 1
@@ -174,6 +197,8 @@ class AgentControlRunner:
             else:
                 result = await self.engine.generate(current_request)
             assistant_content += result.text
+            total_prompt_tokens += int(getattr(result, "prompt_tokens", 0) or 0)
+            total_completion_tokens += int(getattr(result, "tokens_generated", 0) or 0)
             
             call = parse_capability_call(result.text)
             if not call:
@@ -219,7 +244,7 @@ class AgentControlRunner:
             # Optimize context
             body.messages = self._optimize_context(body.messages)
             
-            # Build request for next step
+            # Build request for next step preserving structured messages and reasoning_effort
             current_request = InferenceRequest(
                 prompt=body.build_prompt(),
                 model_id=inference_request.model_id,
@@ -230,6 +255,8 @@ class AgentControlRunner:
                 stop_sequences=inference_request.stop_sequences,
                 stream=False,
                 system_prompt=inference_request.system_prompt,
+                messages=self._build_structured_messages(body.messages) or None,
+                reasoning_effort=inference_request.reasoning_effort,
                 request_id=inference_request.request_id,
             )
             
@@ -244,9 +271,9 @@ class AgentControlRunner:
                 )
             ],
             usage=UsageInfo(
-                prompt_tokens=0,
-                completion_tokens=0,
-                total_tokens=0
+                prompt_tokens=total_prompt_tokens,
+                completion_tokens=total_completion_tokens,
+                total_tokens=total_prompt_tokens + total_completion_tokens,
             )
         )
 
@@ -269,15 +296,25 @@ class AgentControlRunner:
             logger.info(f"[AGENT-LOOP-STREAM] Step {step}/{MAX_AGENT_STEPS}")
             
             assistant_buffer = ""
+            error_seen = False
             stream_iter = (
                 leased_provider.generate_stream(current_request)
                 if leased_provider is not None
                 else self.engine.generate_stream(current_request)
             )
             async for chunk in stream_iter:
+                if chunk.finish_reason == "error":
+                    yield chunk
+                    error_seen = True
+                    break
+                if chunk.reasoning_text and not chunk.text:
+                    yield chunk
+                    continue
                 if chunk.text:
                     assistant_buffer += chunk.text
                     yield chunk
+            if error_seen:
+                return
                     
             call = parse_capability_call(assistant_buffer)
             if not call:
@@ -326,7 +363,7 @@ class AgentControlRunner:
             # Optimize context
             body.messages = self._optimize_context(body.messages)
             
-            # Build next step request
+            # Build next step request preserving structured messages and reasoning_effort
             current_request = InferenceRequest(
                 prompt=body.build_prompt(),
                 model_id=inference_request.model_id,
@@ -337,6 +374,8 @@ class AgentControlRunner:
                 stop_sequences=inference_request.stop_sequences,
                 stream=True,
                 system_prompt=inference_request.system_prompt,
+                messages=self._build_structured_messages(body.messages) or None,
+                reasoning_effort=inference_request.reasoning_effort,
                 request_id=inference_request.request_id,
             )
             

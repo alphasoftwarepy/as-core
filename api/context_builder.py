@@ -153,7 +153,10 @@ class NotebookContextBuilder:
             [doc2.md › Section] relevance: 72%
             <chunk text>
         """
-        lines = ["## CONTEXT FROM DOCUMENTS\n"]
+        lines = [
+            "## CONTEXT FROM DOCUMENTS",
+            "*(Use only facts explicitly stated in the excerpts below. If the requested information is absent or listed as excluded, state clearly that the document does not contain it; do not invent or assume facts.)*\n",
+        ]
         current_len = sum(len(line) + 1 for line in lines)
 
         for group in groups:
@@ -204,7 +207,10 @@ class NotebookContextBuilder:
             1. …
         """
         q_label = f'"{query}"' if query else "query"
-        lines = [f"## RESEARCH CONTEXT — {q_label}\n"]
+        lines = [
+            f"## RESEARCH CONTEXT — {q_label}",
+            "*(Use only facts explicitly stated in the excerpts below. If the requested information is absent or listed as excluded, state clearly that the document does not contain it; do not invent or assume facts.)*\n",
+        ]
         current_len = sum(len(line) + 1 for line in lines)
 
         # Guidance block at the end (keep track of its length)

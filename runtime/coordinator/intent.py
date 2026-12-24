@@ -17,7 +17,7 @@ KEYWORD_MAPS: Dict[str, List[str]] = {
     "legal": [
         "contrato", "legal", "ley", "cláusula", "nda", "contract", "acuerdo", "firma", "riesgo",
         "términos", "condiciones", "política", "abogado", "demanda", "propiedad intelectual",
-        "regulaciones", "normativa", "clause", "nda", "compliance"
+        "regulaciones", "normativa", "clause", "compliance"
     ],
     "business": [
         "business", "negocio", "estrategia", "planning", "planificación", "operaciones", "operations",
@@ -30,7 +30,7 @@ KEYWORD_MAPS: Dict[str, List[str]] = {
     ],
     "programming": [
         "código", "code", "programar", "programación", "bug", "error", "debug", "debuggear",
-        "función", "función", "function", "clase", "class", "módulo", "module", "api",
+        "función", "function", "clase", "class", "módulo", "module", "api",
         "implementar", "implement", "refactor", "arquitectura", "architecture", "algoritmo",
         "algorithm", "python", "javascript", "typescript", "sql", "html", "css", "json",
         "endpoint", "backend", "frontend", "test", "unittest", "git", "deploy", "runtime",
@@ -72,8 +72,18 @@ def analyze_intent(user_message: str, db: Session, session_id: str) -> List[str]
 
     # 2. Match against active RAG documents (contextual boost, only for message-matched skills)
     try:
-        # Enforce Active Retrieval Scope (Phase 3.6) by filtering by session_id
-        docs = db.query(RAGDocument).filter_by(session_id=session_id).all()
+        # Enforce Active Retrieval Scope (session docs + shared ProjectDocuments)
+        from api.project_models import ProjectChat, ProjectDocument
+        chat_proj = db.query(ProjectChat).filter(ProjectChat.session_id == session_id).first()
+        if chat_proj:
+            proj_doc_ids_query = db.query(ProjectDocument.document_id).filter(
+                ProjectDocument.project_id == chat_proj.project_id
+            )
+            docs = db.query(RAGDocument).filter(
+                (RAGDocument.session_id == session_id) | RAGDocument.id.in_(proj_doc_ids_query)
+            ).all()
+        else:
+            docs = db.query(RAGDocument).filter_by(session_id=session_id).all()
         for doc in docs:
             filename_lower = doc.filename.lower()
             # Clean filename by replacing hyphens, underscores, dots, etc. with space for boundary search

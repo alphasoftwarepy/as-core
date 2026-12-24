@@ -25,7 +25,7 @@ class DeterministicContinuityResolver:
         current_message = contract.user_message.strip()
         snapshot = contract.snapshot or SessionSnapshot(
             session_id=contract.session_id,
-            turn_number=contract.turn_number
+            turn_number=getattr(contract, "turn_number", 0)
         )
         
         # === PASO 1: Resolver Idioma ===

@@ -57,23 +57,38 @@ class LiteRTEmbeddedProvider(InferenceProvider):
         self._reasoning_config: dict[str, dict] = reasoning_config or {}
         self._engine: Optional[litert_lm.Engine] = None
         self._loaded_model_id: Optional[str] = None
+        self._loaded_context_size: int = 2048
+        self._resolved_context_sizes: dict[str, int] = {}
         self._lock = threading.Lock()
         self._available = False
         self._active_conversations: dict[str, object] = {}
 
-    def _apply_thinking_config(self, kwargs: dict, model_id: str) -> None:
-        """Attach ThinkingConfig + KV-cache channel filtering when enabled for model_id."""
+    def set_resolved_context_size(self, model_id: str, context_size: int) -> None:
+        """Accept authoritative context budget resolved by EngineManager's ResourceBudgetResolver."""
+        if isinstance(context_size, int) and not isinstance(context_size, bool) and context_size > 0:
+            self._resolved_context_sizes[model_id] = context_size
+
+    def _apply_thinking_config(self, kwargs: dict, model_id: str, request: Optional[InferenceRequest] = None) -> None:
+        """Attach ThinkingConfig + KV-cache channel filtering when enabled by model config or reasoning_effort='HIGH'."""
         m_cfg = self._reasoning_config.get(model_id) or {}
         thinking_mode = str(m_cfg.get("thinking", "off")).strip().lower()
-        if thinking_mode != "on":
+        effort = str(getattr(request, "reasoning_effort", "NORMAL") or "NORMAL").strip().upper()
+        should_think = (thinking_mode == "on") or (effort == "HIGH")
+        if not should_think:
             return
         if litert_lm is None or not hasattr(litert_lm, "ThinkingConfig"):
             logger.warning(f"[REASONING-CFG] model={model_id} ThinkingConfig unavailable in litert_lm")
             return
         raw_budget = m_cfg.get("thinking_token_budget")
-        budget = -1
+        req_out = getattr(request, "max_tokens", None) or 1024
         if isinstance(raw_budget, int) and not isinstance(raw_budget, bool) and raw_budget > 0:
             budget = raw_budget
+        else:
+            budget = min(512, max(128, int(req_out) // 4))
+        max_ctx = max(512, int(self._loaded_context_size or 2048))
+        # Ensure thinking never consumes 100% of max_output_tokens (which yields blank visible output)
+        out_cap = max(64, int(req_out) // 2) if isinstance(req_out, int) and req_out > 0 else (max_ctx // 4)
+        budget = min(budget, max_ctx // 4, out_cap)
         try:
             kwargs["thinking_config"] = litert_lm.ThinkingConfig(
                 enable_thinking=True,
@@ -82,7 +97,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
             kwargs["filter_channel_content_from_kv_cache"] = True
             logger.info(
                 f"[REASONING-CFG] provider=litert model={model_id} "
-                f"thinking=on budget={budget} filter_kv_cache=True"
+                f"effort={effort} thinking=on budget={budget} filter_kv_cache=True"
             )
         except (ValueError, TypeError) as e:
             logger.warning(f"[REASONING-CFG] provider=litert model={model_id} applied=false reason={e!r}")
@@ -124,7 +139,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                     f"top_p={request.top_p} max_output_tokens={max_out}"
                 )
 
-        self._apply_thinking_config(kwargs, request.model_id)
+        self._apply_thinking_config(kwargs, request.model_id, request)
         return kwargs
 
     def capabilities(self) -> ProviderCapabilities:
@@ -136,7 +151,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
             supports_multi_model=False,  # Single-model active policy
             supports_vision=False,
             supports_audio=False,
-            max_context_length=2048,
+            max_context_length=self._loaded_context_size,
             supported_quantizations=("int4",),
             provider_type=ProviderType.LITERT_NATIVE,
         )
@@ -198,18 +213,23 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                     # PYTHON OBJECT CLEANUP: Collects dereferenced Python objects only; 0 impact on WebGPU/Dawn VRAM
                     gc.collect()
 
-                # Get per-model context limit from settings (fallback to global max_context_length)
-                try:
-                    from config.settings import get_settings
-                    settings = get_settings()
-                    model_cfg = settings.models.get(model_id, {}) if hasattr(settings, "models") else {}
-                    raw_ctx = model_cfg.get("context_size")
-                    if isinstance(raw_ctx, int) and not isinstance(raw_ctx, bool) and raw_ctx > 0:
-                        max_ctx = raw_ctx
-                    else:
-                        max_ctx = settings.max_context_length or 2048
-                except Exception:
-                    max_ctx = 2048
+                # S1.6: Prefer context budget resolved by ResourceBudgetResolver when available,
+                # falling back to per-model config or global max_context_length.
+                resolved_ctx = self._resolved_context_sizes.get(model_id)
+                if isinstance(resolved_ctx, int) and not isinstance(resolved_ctx, bool) and resolved_ctx > 0:
+                    max_ctx = resolved_ctx
+                else:
+                    try:
+                        from config.settings import get_settings
+                        settings = get_settings()
+                        model_cfg = settings.models.get(model_id, {}) if hasattr(settings, "models") else {}
+                        raw_ctx = model_cfg.get("context_size")
+                        if isinstance(raw_ctx, int) and not isinstance(raw_ctx, bool) and raw_ctx > 0:
+                            max_ctx = raw_ctx
+                        else:
+                            max_ctx = settings.max_context_length or 2048
+                    except Exception:
+                        max_ctx = 2048
 
                 try:
                     engine = litert_lm.Engine(model_path, backend=litert_lm.Backend.GPU, max_num_tokens=max_ctx)
@@ -223,6 +243,7 @@ class LiteRTEmbeddedProvider(InferenceProvider):
 
                 self._engine = engine
                 self._loaded_model_id = model_id
+                self._loaded_context_size = max_ctx
                 return on_gpu
 
         on_gpu = await asyncio.to_thread(_load)
@@ -393,8 +414,8 @@ class LiteRTEmbeddedProvider(InferenceProvider):
                     reasoning_text=reasoning_chunk,
                 )
 
-                if request.max_tokens and tokens_generated >= request.max_tokens:
-                    logger.info(f"[LITERT-EMBEDDED] Request limit reached ({tokens_generated}/{request.max_tokens}). Cancelling generation.")
+                if request.max_tokens and not self._apply_sampling and tokens_generated >= request.max_tokens:
+                    logger.info(f"[LITERT-EMBEDDED] Request chunk limit reached ({tokens_generated}/{request.max_tokens}). Cancelling generation.")
                     await self.cancel_generation(request.request_id)
                     limit_reached = True
                     break

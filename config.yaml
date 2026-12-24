@@ -28,12 +28,13 @@ models:
     provider: "litert_embedded"
     validation_status: "validated"
     context_size: 8192
+    max_output_tokens: 2048
     params_billions: 2.0
-    estimated_vram_mb: 1320
+    estimated_vram_mb: 1900
     quantization: "int4"
     reasoning:
       thinking: "off"
-      thinking_token_budget: null
+      thinking_token_budget: 256
     capabilities:
       - conversation
       - planning
@@ -49,8 +50,9 @@ models:
     provider: "litert_embedded"
     validation_status: "validated"
     context_size: 8192
+    max_output_tokens: 2048
     params_billions: 2.0
-    estimated_vram_mb: 1320
+    estimated_vram_mb: 1900
     quantization: "int4"
     capabilities:
       - coding
@@ -65,12 +67,13 @@ models:
     provider: "litert_embedded"
     validation_status: "validated"
     context_size: 8192
+    max_output_tokens: 4096
     params_billions: 4.0
-    estimated_vram_mb: 3048
+    estimated_vram_mb: 3800
     quantization: "int4"
     reasoning:
       thinking: "off"
-      thinking_token_budget: null
+      thinking_token_budget: 512
     capabilities:
       - architecture
       - analysis
@@ -127,37 +130,6 @@ models:
       - coding
       - completion
 
-  gemma-4-26b-a4b:
-    id: "gemma-4-26b-a4b"
-    file: "models/moe_poc/gemma-4-26b-a4b-q4_0/gemma-4-26B_q4_0-it.gguf"
-    type: "moe_experimental"
-    experimental: true
-    provider: "llamacpp"
-    validation_status: "validated"
-    notes: "Experimental B2 config measured on RTX 2060 6GB (2156 MiB VRAM, 11-15 tok/s)"
-    params_billions: 26.0
-    estimated_vram_mb: 2200
-    min_free_ram_mb: 6144
-    quantization: "q4_0"
-    n_gpu_layers: 99
-    context_size: 1024
-    cpu_moe: true
-    fit: "on"
-    fit_target: 512
-    enable_thinking: false
-    mmproj_enabled: false
-    mmproj_path: "models/moe_poc/gemma-4-26b-a4b-q4_0/gemma-4-26B-it-mmproj.gguf"
-    mmproj_offload: false
-    reasoning:
-      thinking: "off"
-      thinking_token_budget: null
-    capabilities:
-      - conversation
-      - reasoning
-      - analysis
-      - multimodal_experimental
-    source: "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf"
-
 # Provider configuration
 providers:
   active: "litert_embedded"
@@ -175,7 +147,7 @@ providers:
     enable_speculative_decoding: true
 
   litert_embedded:
-    apply_sampling: false
+    apply_sampling: true
 
   litert_compiled:
     # Stub — requires ai-edge-litert + DirectXShaderCompiler

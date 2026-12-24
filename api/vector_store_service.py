@@ -31,7 +31,10 @@ class VectorStoreService:
 
         self._faiss = faiss
         self.index_path = Path(index_path)
-        self.mapping_path = self.index_path.parent / "id_mapping.pkl"
+        if self.index_path.name == "faiss.index":
+            self.mapping_path = self.index_path.parent / "id_mapping.pkl"
+        else:
+            self.mapping_path = self.index_path.parent / f"{self.index_path.stem}_id_mapping.pkl"
         self.dim = embedding_dim
 
         self.index_path.parent.mkdir(parents=True, exist_ok=True)
